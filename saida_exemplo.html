@@ -1,0 +1,336 @@
+<style>
+  .cma-tooltip-wrap {
+    --cma-bg: #0f172a;
+    --cma-card-bg: rgba(255, 255, 255, 0.06);
+    --cma-card-border: rgba(255, 255, 255, 0.12);
+    --cma-text: #e2e8f0;
+    --cma-text-dim: #94a3b8;
+    --cma-accent: #a78bfa;
+
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    color: var(--cma-text);
+    background: linear-gradient(160deg, #0f172a 0%, #1e1b4b 100%);
+    padding: 24px 20px;
+    border-radius: 16px;
+    max-width: 420px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  }
+
+  .cma-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--cma-card-border);
+  }
+
+  .cma-header h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .cma-xp {
+    background: linear-gradient(135deg, #a78bfa, #f472b6);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: white;
+    box-shadow: 0 4px 12px rgba(167, 139, 250, 0.3);
+  }
+
+  .cma-cards { display: flex; flex-direction: column; gap: 12px; }
+
+  details.cma-card {
+    background: var(--cma-card-bg);
+    border: 1px solid var(--cma-card-border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.2s ease;
+    position: relative;
+  }
+
+  details.cma-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--cma-accent);
+    box-shadow: 0 8px 24px rgba(167, 139, 250, 0.15);
+  }
+
+  details.cma-card[open] {
+    background: rgba(167, 139, 250, 0.08);
+    border-color: var(--cma-accent);
+  }
+
+  summary.cma-summary {
+    list-style: none;
+    padding: 14px 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    user-select: none;
+    position: relative;
+  }
+
+  summary.cma-summary::-webkit-details-marker { display: none; }
+
+  .cma-emoji {
+    font-size: 24px;
+    line-height: 1;
+    flex-shrink: 0;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+  }
+
+  .cma-tema {
+    flex: 1;
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .cma-chevron {
+    color: var(--cma-text-dim);
+    font-size: 12px;
+    transition: transform 0.2s ease;
+  }
+
+  details[open] .cma-chevron { transform: rotate(180deg); color: var(--cma-accent); }
+
+  /* Tooltip — aparece no hover sobre o summary, some quando aberto */
+  .cma-tooltip {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    background: #1e1b4b;
+    color: var(--cma-text);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.4;
+    white-space: normal;
+    width: max-content;
+    max-width: 260px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    z-index: 10;
+    border: 1px solid var(--cma-accent);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  }
+
+  .cma-tooltip::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: var(--cma-accent);
+  }
+
+  summary.cma-summary:hover .cma-tooltip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  details[open] .cma-tooltip { display: none; }
+
+  .cma-body {
+    padding: 4px 16px 16px;
+    animation: cma-slideDown 0.25s ease;
+  }
+
+  @keyframes cma-slideDown {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .cma-section { margin-top: 14px; }
+  .cma-section:first-child { margin-top: 8px; }
+
+  .cma-section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--cma-accent);
+    margin-bottom: 6px;
+  }
+
+  .cma-section p {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--cma-text);
+  }
+  .cma-section p:last-child { margin-bottom: 0; }
+
+  .cma-links { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+
+  .cma-links a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(167, 139, 250, 0.08);
+    border: 1px solid rgba(167, 139, 250, 0.2);
+    border-radius: 8px;
+    color: var(--cma-text);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s ease;
+  }
+
+  .cma-links a:hover {
+    background: rgba(167, 139, 250, 0.18);
+    border-color: var(--cma-accent);
+    transform: translateX(2px);
+  }
+
+  .cma-links a::before { content: "🔍"; font-size: 12px; }
+</style>
+
+<div class="cma-tooltip-wrap">
+  <div class="cma-header">
+    <h2>📚 Conceitos do seu projeto</h2>
+    <span class="cma-xp">6 desbloqueáveis</span>
+  </div>
+  <div class="cma-cards">
+        <details class="cma-card">
+          <summary class="cma-summary">
+            <span class="cma-emoji">💬</span>
+            <span class="cma-tema">input: conversando com o usuário</span>
+            <span class="cma-chevron">▼</span>
+            <span class="cma-tooltip">A função que faz seu programa parar e ouvir o que a pessoa quer dizer.</span>
+          </summary>
+          <div class="cma-body">
+            <div class="cma-section">
+              <div class="cma-section-label">O conceito</div>
+              <p>O input() é como aquele momento em que o programa para tudo e pergunta: &#x27;ei, e você, o que acha?&#x27;. Sem ele, o programa só faria o que você já escreveu no código, sem nunca conversar com quem está usando.</p><p>Pensa numa máquina de refrigerante: ela fica parada até alguém apertar um botão. O input() é exatamente isso no Python — o programa espera você digitar algo e apertar Enter pra continuar.</p><p>Um detalhe importante: tudo que vem do input() é tratado como texto (string), mesmo que você digite um número. Se você precisa de um número de verdade pra fazer contas ou comparações, tem que converter usando int() (pra número inteiro) ou float() (pra número com vírgula).</p>
+            </div>
+            <div class="cma-section">
+              <div class="cma-section-label">No seu projeto</div>
+              <p>No seu acesso.py, o input() é a porta de entrada da informação. Você vai precisar dele pra perguntar a idade da pessoa (&#x27;Quantos anos você tem?&#x27;), se ela tem ingresso (&#x27;Você tem ingresso? (sim/não)&#x27;) e se está na lista VIP. Sem o input(), o programa não tem como saber nada sobre quem está tentando entrar no evento — seria como um segurança vendado.</p><p>Atenção a um detalhe que vai te pegar: a idade precisa virar número com int(idade) antes de comparar com 16, senão o Python vai reclamar. Já as respostas &#x27;sim&#x27; ou &#x27;não&#x27; continuam sendo texto mesmo, e você compara com == &#x27;sim&#x27;.</p>
+            </div>
+            <div class="cma-section">
+              <div class="cma-section-label">Vai mais fundo</div>
+              <ul class="cma-links"><li><a href="https://www.google.com/search?q=como%20usar%20input%20em%20Python%20para%20iniciantes" target="_blank" rel="noopener noreferrer">como usar input em Python para iniciantes</a></li><li><a href="https://www.google.com/search?q=diferen%C3%A7a%20entre%20input%20int%20e%20str%20Python" target="_blank" rel="noopener noreferrer">diferença entre input int e str Python</a></li><li><a href="https://www.google.com/search?q=como%20converter%20string%20para%20n%C3%BAmero%20em%20Python%20com%20int%28%29" target="_blank" rel="noopener noreferrer">como converter string para número em Python com int()</a></li><li><a href="https://www.google.com/search?q=exemplos%20de%20input%20com%20if%20else%20em%20Python" target="_blank" rel="noopener noreferrer">exemplos de input com if else em Python</a></li><li><a href="https://www.google.com/search?q=tutorial%20Python%20input%20valida%C3%A7%C3%A3o%20de%20resposta%20sim%20ou%20n%C3%A3o" target="_blank" rel="noopener noreferrer">tutorial Python input validação de resposta sim ou não</a></li></ul>
+            </div>
+          </div>
+        </details>
+        <details class="cma-card">
+          <summary class="cma-summary">
+            <span class="cma-emoji">🖨️</span>
+            <span class="cma-tema">printf: imprimindo na tela</span>
+            <span class="cma-chevron">▼</span>
+            <span class="cma-tooltip">O comando clássico pra mostrar mensagens na tela — em Python virou print(), o megafone do seu programa.</span>
+          </summary>
+          <div class="cma-body">
+            <div class="cma-section">
+              <div class="cma-section-label">O conceito</div>
+              <p>O printf nasceu na linguagem C e o nome significa &#x27;print formatted&#x27; (imprimir formatado). Ele é o jeito que o programa tem de falar com quem está usando: aparecer uma mensagem na tela, mostrar um resultado, dar um aviso. Pensa nele como o megafone do código.</p><p>Em Python, esse megafone se chama print(). Você escreve print(&#x27;Bem-vindo!&#x27;) e a frase aparece pro usuário. Parece simples, mas é uma das ferramentas mais importantes: sem ela, seu programa faria contas e tomaria decisões em silêncio, sem ninguém ficar sabendo do resultado.</p><p>O &#x27;formatted&#x27; do printf original vem da ideia de juntar texto fixo com valores variáveis — tipo &#x27;Olá, [nome do usuário], você tem [idade] anos&#x27;. Em Python isso virou as f-strings: print(f&#x27;Olá, {nome}!&#x27;). É como preencher lacunas numa frase pronta.</p>
+            </div>
+            <div class="cma-section">
+              <div class="cma-section-label">No seu projeto</div>
+              <p>No seu Verificador de Acesso, o print() é o que faz o programa realmente *se comunicar* com a pessoa na portaria do evento. Depois de checar a idade, o ingresso e a lista VIP, é o print que mostra: &#x27;Acesso negado, menor de 16 anos&#x27;, &#x27;Bem-vindo!&#x27; ou aquela mensagem especial pra quem tem ingresso E está na lista VIP.</p><p>Sem o print, o acesso.py até decidiria quem entra, mas ninguém saberia da decisão — seria como um segurança mudo que pensa muito e não fala nada. Experimente também usar f-strings pra personalizar: print(f&#x27;Boas-vindas VIP, {nome}!&#x27;) deixa a experiência bem mais legal.</p>
+            </div>
+            <div class="cma-section">
+              <div class="cma-section-label">Vai mais fundo</div>
+              <ul class="cma-links"><li><a href="https://www.google.com/search?q=diferen%C3%A7a%20entre%20printf%20em%20C%20e%20print%20em%20Python" target="_blank" rel="noopener noreferrer">diferença entre printf em C e print em Python</a></li><li><a href="https://www.google.com/search?q=como%20usar%20f-strings%20em%20Python%20para%20formatar%20texto" target="_blank" rel="noopener noreferrer">como usar f-strings em Python para formatar texto</a></li><li><a href="https://www.google.com/search?q=print%28%29%20Python%20documenta%C3%A7%C3%A3o%20iniciantes" target="_blank" rel="noopener noreferrer">print() Python documentação iniciantes</a></li><li><a href="https://www.google.com/search?q=exemplos%20de%20mensagens%20personalizadas%20com%20print%20Python" target="_blank" rel="noopener noreferrer">exemplos de mensagens personalizadas com print Python</a></li><li><a href="https://www.google.com/search?q=hist%C3%B3ria%20do%20printf%20linguagem%20C" target="_blank" rel="noopener noreferrer">história do printf linguagem C</a></li></ul>
+            </div>
+          </div>
+        </details>
+        <details class="cma-card">
+          <summary class="cma-summary">
+            <span class="cma-emoji">🔀</span>
+            <span class="cma-tema">Operadores Lógicos (and, or, not)</span>
+            <span class="cma-chevron">▼</span>
+            <span class="cma-tooltip">As três palavrinhas mágicas que combinam decisões e fazem seu código pensar de verdade.</span>
+          </summary>
+          <div class="cma-body">
+            <div class="cma-section">
+              <div class="cma-section-label">O conceito</div>
+              <p>Imagina que você tá organizando uma festa em casa e definiu regras pra deixar alguém entrar. Às vezes a regra é dupla: &#x27;tem que ser meu amigo E ter mais de 18&#x27;. Outras vezes é alternativa: &#x27;pode entrar se trouxer comida OU bebida&#x27;. E tem hora que você quer o oposto: &#x27;NÃO pode entrar quem não foi convidado&#x27;. É exatamente isso que os operadores lógicos fazem em Python.</p><p>O `and` (E) só dá verdadeiro quando as duas condições são verdadeiras ao mesmo tempo. O `or` (OU) dá verdadeiro se pelo menos uma das condições for verdadeira. Já o `not` (NÃO) é o inversor: ele pega um valor verdadeiro e transforma em falso, e vice-versa.</p><p>Pensa no Instagram: pra ver uma postagem você precisa ter conta E seguir a pessoa (se ela for privada). Pra receber notificação, você precisa ter ativado som OU vibração. Esses operadores são os tijolinhos que constroem qualquer decisão mais complexa no código — sem eles, seu programa só conseguiria pensar uma coisa de cada vez.</p>
+            </div>
+            <div class="cma-section">
+              <div class="cma-section-label">No seu projeto</div>
+              <p>No seu Verificador de Acesso, os operadores lógicos são o coração do programa. Olha as regras: &#x27;a partir de 16 anos E (ter ingresso OU estar na lista VIP)&#x27; — repara como o `and` e o `or` já apareceram naturalmente na descrição em português? Em Python fica quase igual: `idade &gt;= 16 and (tem_ingresso or vip)`.</p><p>E pra mensagem especial de boas-vindas, você precisa de quem tem ingresso E também está na lista VIP — outro `and` na jogada. Sem esses operadores, você teria que escrever um monte de `if` aninhados e o código viraria uma bagunça gigante. Com eles, uma única linha resolve a regra inteira do evento.</p>
+            </div>
+            <div class="cma-section">
+              <div class="cma-section-label">Vai mais fundo</div>
+              <ul class="cma-links"><li><a href="https://www.google.com/search?q=operadores%20l%C3%B3gicos%20and%20or%20not%20python%20exemplos" target="_blank" rel="noopener noreferrer">operadores lógicos and or not python exemplos</a></li><li><a href="https://www.google.com/search?q=tabela%20verdade%20and%20or%20not%20explicada" target="_blank" rel="noopener noreferrer">tabela verdade and or not explicada</a></li><li><a href="https://www.google.com/search?q=como%20usar%20and%20e%20or%20em%20if%20no%20python" target="_blank" rel="noopener noreferrer">como usar and e or em if no python</a></li><li><a href="https://www.google.com/search?q=diferen%C3%A7a%20entre%20and%20e%20or%20python%20iniciantes" target="_blank" rel="noopener noreferrer">diferença entre and e or python iniciantes</a></li><li><a href="https://www.google.com/search?q=operador%20not%20python%20quando%20usar" target="_blank" rel="noopener noreferrer">operador not python quando usar</a></li></ul>
+            </div>
+          </div>
+        </details>
+        <details class="cma-card">
+          <summary class="cma-summary">
+            <span class="cma-emoji">🚦</span>
+            <span class="cma-tema">if/else</span>
+            <span class="cma-chevron">▼</span>
+            <span class="cma-tooltip">O &#x27;se... senão...&#x27; do código: como o programa toma decisões diferentes dependendo da situação.</span>
+          </summary>
+          <div class="cma-body">
+            <div class="cma-section">
+              <div class="cma-section-label">O conceito</div>
+              <p>Imagina que você tá saindo de casa e olha pra janela: SE estiver chovendo, você pega o guarda-chuva; SENÃO, você sai normal. Seu cérebro fez uma decisão baseada numa condição. O if/else é exatamente isso, só que escrito em código.</p><p>Em Python, você escreve `if` (que significa &#x27;se&#x27;) seguido de uma condição. Se essa condição for verdadeira, o computador executa um bloco de instruções. Se for falsa, ele pula pro `else` (que significa &#x27;senão&#x27;) e executa outro bloco. É como um porteiro que olha pra cada pessoa e decide o que fazer.</p><p>Dá pra encadear várias decisões usando `elif` (abreviação de &#x27;else if&#x27;, ou &#x27;senão se&#x27;). Assim você consegue criar uma sequência de perguntas: &#x27;É isso? Não? Então é aquilo? Também não? Então é aquilo outro...&#x27;. É a base de praticamente toda lógica de programação que você vai escrever na vida.</p>
+            </div>
+            <div class="cma-section">
+              <div class="cma-section-label">No seu projeto</div>
+              <p>O acesso.py é literalmente um porteiro digital, e if/else é a ferramenta perfeita pro trabalho. Você vai precisar perguntar coisas como: &#x27;A idade é menor que 16?&#x27; (se sim, barra na hora). Depois: &#x27;Tem ingresso OU está na lista VIP?&#x27; (se não tiver nem um nem outro, também não entra). E ainda tem o caso especial: &#x27;Tem ingresso E está na VIP?&#x27; (aí rola a mensagem turbo de boas-vindas).</p><p>Repara que são vários níveis de decisão, um dentro do outro. Sem if/else, seu programa não conseguiria diferenciar quem entra de quem não entra — seria como um porteiro que deixa todo mundo passar sem olhar. É o if/else que dá &#x27;inteligência&#x27; ao seu código.</p>
+            </div>
+            <div class="cma-section">
+              <div class="cma-section-label">Vai mais fundo</div>
+              <ul class="cma-links"><li><a href="https://www.google.com/search?q=if%20else%20python%20para%20iniciantes" target="_blank" rel="noopener noreferrer">if else python para iniciantes</a></li><li><a href="https://www.google.com/search?q=como%20usar%20elif%20em%20python%20exemplos" target="_blank" rel="noopener noreferrer">como usar elif em python exemplos</a></li><li><a href="https://www.google.com/search?q=operadores%20de%20compara%C3%A7%C3%A3o%20python%20%28%3E%2C%20%3C%2C%20%3D%3D%29" target="_blank" rel="noopener noreferrer">operadores de comparação python (&gt;, &lt;, ==)</a></li><li><a href="https://www.google.com/search?q=estruturas%20condicionais%20python%20video%20aula" target="_blank" rel="noopener noreferrer">estruturas condicionais python video aula</a></li><li><a href="https://www.google.com/search?q=if%20else%20aninhado%20python%20exemplos%20pr%C3%A1ticos" target="_blank" rel="noopener noreferrer">if else aninhado python exemplos práticos</a></li></ul>
+            </div>
+          </div>
+        </details>
+        <details class="cma-card">
+          <summary class="cma-summary">
+            <span class="cma-emoji">🚪</span>
+            <span class="cma-tema">O bloco main</span>
+            <span class="cma-chevron">▼</span>
+            <span class="cma-tooltip">O ponto de partida do seu programa: por onde o Python começa a executar de verdade.</span>
+          </summary>
+          <div class="cma-body">
+            <div class="cma-section">
+              <div class="cma-section-label">O conceito</div>
+              <p>Todo programa precisa de um lugar onde a &#x27;execução começa&#x27; — pense como a porta de entrada de um prédio. Em Python, esse lugar costuma ser um bloco identificado por `if __name__ == &#x27;__main__&#x27;:`. Esse trecho meio esquisito significa basicamente: &#x27;só rode esse código se eu estiver sendo executado diretamente, e não importado por outro arquivo&#x27;.</p><p>Uma analogia: imagine que seu arquivo `acesso.py` é como um funcionário do evento. Se ele estiver trabalhando sozinho na porta (executado direto), ele faz o trabalho dele. Mas se outro programa &#x27;pedir emprestado&#x27; uma função dele (importar), ele não precisa abrir o evento todo — só emprestar a função pedida.</p><p>Na prática, o bloco main organiza seu código: as funções ficam definidas em cima, e a &#x27;ação principal&#x27; fica dentro do main. Isso deixa tudo mais limpo e reutilizável.</p>
+            </div>
+            <div class="cma-section">
+              <div class="cma-section-label">No seu projeto</div>
+              <p>No seu `acesso.py`, você vai pedir a idade, perguntar se a pessoa tem ingresso, se está na lista VIP, e aplicar as regras de entrada. Toda essa lógica de &#x27;perguntar e decidir&#x27; pode ficar dentro de um bloco `if __name__ == &#x27;__main__&#x27;:`. Assim, se um dia você quiser criar uma função `pode_entrar(idade, ingresso, vip)` e reaproveitá-la em outro programa (tipo um sistema maior do evento), você consegue importar essa função sem que o programa fique perguntando a idade do nada. O main vira o &#x27;porteiro chefe&#x27; que coordena tudo quando o arquivo roda sozinho.</p>
+            </div>
+            <div class="cma-section">
+              <div class="cma-section-label">Vai mais fundo</div>
+              <ul class="cma-links"><li><a href="https://www.google.com/search?q=o%20que%20significa%20if%20__name__%20%3D%3D%20%27__main__%27%20em%20Python" target="_blank" rel="noopener noreferrer">o que significa if __name__ == &#x27;__main__&#x27; em Python</a></li><li><a href="https://www.google.com/search?q=para%20que%20serve%20o%20bloco%20main%20em%20Python%20exemplos" target="_blank" rel="noopener noreferrer">para que serve o bloco main em Python exemplos</a></li><li><a href="https://www.google.com/search?q=diferen%C3%A7a%20entre%20executar%20e%20importar%20arquivo%20Python" target="_blank" rel="noopener noreferrer">diferença entre executar e importar arquivo Python</a></li><li><a href="https://www.google.com/search?q=boas%20pr%C3%A1ticas%20organiza%C3%A7%C3%A3o%20c%C3%B3digo%20Python%20main" target="_blank" rel="noopener noreferrer">boas práticas organização código Python main</a></li><li><a href="https://www.google.com/search?q=tutorial%20Python%20fun%C3%A7%C3%A3o%20main%20iniciantes" target="_blank" rel="noopener noreferrer">tutorial Python função main iniciantes</a></li></ul>
+            </div>
+          </div>
+        </details>
+        <details class="cma-card">
+          <summary class="cma-summary">
+            <span class="cma-emoji">▶️</span>
+            <span class="cma-tema">Executando um arquivo Python</span>
+            <span class="cma-chevron">▼</span>
+            <span class="cma-tooltip">Como tirar seu código do papel e fazer ele realmente rodar no computador.</span>
+          </summary>
+          <div class="cma-body">
+            <div class="cma-section">
+              <div class="cma-section-label">O conceito</div>
+              <p>Escrever código é só metade da história. Um arquivo .py é como uma receita de bolo escrita num papel: ela existe, mas ninguém vai comer bolo enquanto alguém não for pra cozinha e seguir os passos. Executar um arquivo Python é justamente isso — pedir pro computador &#x27;siga essa receita agora&#x27;.</p><p>Quem faz esse trabalho é o interpretador Python, um programa que lê seu arquivo linha por linha e transforma aquelas instruções em ações reais. Pra chamar ele, você abre o terminal (aquela janela preta com texto que parece coisa de hacker de filme) e digita algo como `python acesso.py`. Pronto: o computador lê seu arquivo do começo ao fim.</p><p>Existem outras formas também: clicar em &#x27;Run&#x27; no VS Code, usar o PyCharm, rodar no Replit pelo navegador... No fundo, todas fazem a mesma coisa por baixo dos panos — chamam o interpretador pra executar o arquivo.</p>
+            </div>
+            <div class="cma-section">
+              <div class="cma-section-label">No seu projeto</div>
+              <p>No Exercício 3, você vai criar um arquivo chamado `acesso.py` com toda a lógica do verificador de entrada no evento. Mas escrever o `if idade &lt; 16` não basta — você precisa executar o arquivo pra ver se ele realmente barra os menores, libera quem tem ingresso e mostra a mensagem especial pros VIPs com ingresso. Cada vez que você mudar uma regra ou testar com uma idade diferente, vai executar de novo. Esse ciclo &#x27;escrevo → executo → vejo o resultado → ajusto&#x27; é o coração de programar.</p>
+            </div>
+            <div class="cma-section">
+              <div class="cma-section-label">Vai mais fundo</div>
+              <ul class="cma-links"><li><a href="https://www.google.com/search?q=como%20executar%20arquivo%20python%20no%20terminal" target="_blank" rel="noopener noreferrer">como executar arquivo python no terminal</a></li><li><a href="https://www.google.com/search?q=diferen%C3%A7a%20entre%20rodar%20python%20no%20VS%20Code%20e%20no%20terminal" target="_blank" rel="noopener noreferrer">diferença entre rodar python no VS Code e no terminal</a></li><li><a href="https://www.google.com/search?q=o%20que%20%C3%A9%20interpretador%20python" target="_blank" rel="noopener noreferrer">o que é interpretador python</a></li><li><a href="https://www.google.com/search?q=como%20abrir%20o%20terminal%20no%20windows%20mac%20e%20linux" target="_blank" rel="noopener noreferrer">como abrir o terminal no windows mac e linux</a></li><li><a href="https://www.google.com/search?q=tutorial%20primeiro%20programa%20python%20passo%20a%20passo" target="_blank" rel="noopener noreferrer">tutorial primeiro programa python passo a passo</a></li></ul>
+            </div>
+          </div>
+        </details>
+  </div>
+</div>

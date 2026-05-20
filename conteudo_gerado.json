@@ -1,0 +1,226 @@
+{
+  "1": [
+    {
+      "tema": "Variáveis: guardando informação",
+      "emoji": "📦",
+      "breve_descricao": "Caixinhas com nome onde você guarda dados para usar depois no programa.",
+      "explicacao_conceito": "Variável é como um marcador num quadro: você dá um nome (ex: conta) e associa um valor a ele. Depois, sempre que escrever esse nome, o Python vai buscar o valor guardado.\n\nIsso é essencial porque um programa raramente usa um dado só uma vez — você guarda para reaproveitar em contas, mensagens e comparações.",
+      "aplicacao_contexto": "Na calculadora de gorjeta você vai precisar de pelo menos quatro variáveis: nome_restaurante, conta, percentual e pessoas. Cada uma guarda uma informação que o usuário digitou, e você vai combiná-las nas contas finais.",
+      "queries_pesquisa": [
+        "o que é variável em Python",
+        "como nomear variáveis em Python boas práticas",
+        "exemplos de variáveis Python iniciantes"
+      ]
+    },
+    {
+      "tema": "input() e conversão de tipos",
+      "emoji": "⌨️",
+      "breve_descricao": "Tudo que o usuário digita chega como texto — você precisa converter para número.",
+      "explicacao_conceito": "A função input() pausa o programa e espera o usuário digitar algo. O detalhe importante: o que ela devolve é sempre texto (string), mesmo que a pessoa digite '50'.\n\nPara fazer contas, você precisa converter: float() transforma em número com vírgula (ex: 49.90) e int() em número inteiro (ex: 4 pessoas).",
+      "aplicacao_contexto": "No exercício, o nome do restaurante fica como texto mesmo. Mas a conta precisa de float() (pode ter centavos), o percentual também (15.5%, por exemplo), e o número de pessoas usa int() — afinal, não existe 2,5 pessoas dividindo a conta.",
+      "queries_pesquisa": [
+        "função input Python exemplos",
+        "diferença entre int float string Python",
+        "como converter string em número Python"
+      ]
+    },
+    {
+      "tema": "Operadores aritméticos",
+      "emoji": "➗",
+      "breve_descricao": "Os símbolos +, -, *, / e como o Python faz contas para você.",
+      "explicacao_conceito": "Python usa símbolos parecidos com os da matemática: + soma, - subtrai, * multiplica e / divide. Você pode combinar várias operações numa linha só, e os parênteses controlam a ordem, igualzinho na escola.\n\nPara calcular uma porcentagem, basta multiplicar pelo valor dividido por 100: conta * (percentual / 100).",
+      "aplicacao_contexto": "Você vai precisar de três contas: gorjeta = conta * percentual/100, total = conta + gorjeta, e por_pessoa = total / pessoas. Três linhas simples que resolvem o problema inteiro.",
+      "queries_pesquisa": [
+        "operadores aritméticos Python",
+        "calcular porcentagem Python",
+        "ordem de precedência operadores Python"
+      ]
+    },
+    {
+      "tema": "f-strings e formatação :.2f",
+      "emoji": "💬",
+      "breve_descricao": "Como montar mensagens com variáveis dentro e mostrar valores com 2 casas decimais.",
+      "explicacao_conceito": "f-string é uma forma de escrever texto colocando variáveis no meio. Basta começar a string com f e usar chaves: f'Olá, {nome}!'. O Python substitui {nome} pelo valor da variável.\n\nDentro das chaves você também formata números. {valor:.2f} mostra o número com exatamente 2 casas decimais — perfeito para dinheiro (R$ 49.90 em vez de 49.8999999).",
+      "aplicacao_contexto": "Na hora de mostrar o resultado, você vai escrever algo como: print(f'Gorjeta: R$ {gorjeta:.2f}'). Sem o :.2f, valores como 7.485 apareceriam quebrados e a saída ficaria feia para o cliente do restaurante.",
+      "queries_pesquisa": [
+        "f-string Python tutorial",
+        "formatar número 2 casas decimais Python",
+        "f-string :.2f explicação"
+      ]
+    }
+  ],
+  "2": [
+    {
+      "tema": "Entrada de Dados com input()",
+      "emoji": "⌨️",
+      "breve_descricao": "Como capturar informações digitadas pelo usuário e transformá-las em números.",
+      "explicacao_conceito": "A função input() é a porta de entrada do seu programa: ela pausa tudo e espera o usuário digitar algo. Mas tem uma pegadinha — ela sempre devolve um texto (string), mesmo que você digite '7'.\n\nPara fazer contas, você precisa converter esse texto em número usando float() (para decimais) ou int() (inteiros). É tipo pedir um ingrediente e precisar tirar da embalagem antes de cozinhar.",
+      "aplicacao_contexto": "No classificador, você vai pedir 3 notas ao usuário. Cada nota precisa virar float (pois notas podem ser 7.5, 8.3...) antes de entrar na média. Sem a conversão, o Python reclama na hora de somar.",
+      "queries_pesquisa": [
+        "função input em Python para iniciantes",
+        "converter string em float Python",
+        "diferença entre int e float Python"
+      ]
+    },
+    {
+      "tema": "Operadores Aritméticos",
+      "emoji": "➗",
+      "breve_descricao": "As ferramentas básicas para o Python fazer contas — soma, divisão e calcular médias.",
+      "explicacao_conceito": "Python entende os símbolos matemáticos quase como uma calculadora: + soma, - subtrai, * multiplica e / divide. A ordem das operações também vale (parênteses primeiro!).\n\nPara calcular uma média, você soma os valores e divide pela quantidade. Os parênteses são essenciais para o Python não dividir só a última nota.",
+      "aplicacao_contexto": "A média do classificador é (nota1 + nota2 + nota3) / 3. Sem os parênteses envolvendo a soma, o Python dividiria apenas nota3 por 3 e somaria às outras — resultado completamente errado.",
+      "queries_pesquisa": [
+        "operadores aritméticos Python exemplos",
+        "como calcular média em Python",
+        "ordem de precedência operadores Python"
+      ]
+    },
+    {
+      "tema": "Condicionais if / elif / else",
+      "emoji": "🚦",
+      "breve_descricao": "Como o programa toma decisões diferentes dependendo do valor que aparece.",
+      "explicacao_conceito": "O if/elif/else é como uma sequência de perguntas que o Python faz de cima para baixo. Assim que uma resposta dá 'verdadeiro', ele executa aquele bloco e ignora o resto. É parecido com escolher fila no mercado: você entra na primeira que serve.\n\nO else é a rede de segurança — roda quando nenhuma das condições anteriores deu certo.",
+      "aplicacao_contexto": "No classificador, a ordem importa: testar primeiro se média ≥ 6 (Aprovado), depois ≥ 5 (Recuperação) e o else cobre o resto (Reprovado). Se você inverter, todo mundo cai na primeira faixa errada.",
+      "queries_pesquisa": [
+        "if elif else Python explicado",
+        "exemplos de condicionais Python ensino médio",
+        "erros comuns com if elif Python"
+      ]
+    },
+    {
+      "tema": "Operadores de Comparação",
+      "emoji": "⚖️",
+      "breve_descricao": "Os símbolos que comparam valores e devolvem verdadeiro ou falso.",
+      "explicacao_conceito": "Para o if decidir alguma coisa, ele precisa de uma pergunta que tenha resposta sim ou não. Os operadores >, <, >=, <=, == e != fazem esse papel. O >= significa 'maior ou igual a'.\n\nDetalhe importante: == (dois iguais) compara, enquanto = (um só) atribui valor a uma variável. Confundir os dois é o erro número um de quem está começando.",
+      "aplicacao_contexto": "As faixas do classificador dependem desses operadores: media >= 6 inclui exatamente o 6 como Aprovado. Se você usasse só >, alguém com média 6.0 iria para recuperação — injusto!",
+      "queries_pesquisa": [
+        "operadores de comparação Python",
+        "diferença entre == e = Python",
+        "maior ou igual Python como usar"
+      ]
+    }
+  ],
+  "3": [
+    {
+      "tema": "Variáveis e input()",
+      "emoji": "⌨️",
+      "breve_descricao": "Como capturar idade e respostas do usuário antes de decidir se ele entra na festa.",
+      "explicacao_conceito": "Variáveis são caixinhas onde guardamos informações. O comando input() pergunta algo ao usuário e devolve sempre um texto (string). Se você quer trabalhar com números, precisa converter usando int().\n\nPara perguntas de sim/não, é comum guardar a resposta em texto ('s' ou 'n') e comparar depois.",
+      "aplicacao_contexto": "No verificador de acesso, você vai precisar de pelo menos três variáveis: a idade (número), se a pessoa tem ingresso (sim/não) e se está na lista VIP (sim/não). Sem capturar esses dados, não há o que verificar.",
+      "queries_pesquisa": [
+        "como usar input em python",
+        "converter string para int python",
+        "input com sim ou não em python"
+      ]
+    },
+    {
+      "tema": "Booleanos: Verdadeiro ou Falso",
+      "emoji": "🔘",
+      "breve_descricao": "O tipo de dado que só tem duas opções e é a base de toda decisão no código.",
+      "explicacao_conceito": "Booleano é um tipo de dado que só aceita dois valores: True (verdadeiro) ou False (falso). É como uma chave liga/desliga.\n\nQuando você escreve idade >= 16, o Python responde com True ou False. Essas respostas são o combustível dos comandos if.",
+      "aplicacao_contexto": "No exercício, 'tem ingresso' e 'está na lista VIP' são naturalmente booleanos: ou tem, ou não tem. Você pode transformar a resposta do usuário ('s'/'n') em True/False para deixar o código mais limpo.",
+      "queries_pesquisa": [
+        "tipo booleano python",
+        "comparações que retornam true ou false python",
+        "exemplos de booleanos no dia a dia programação"
+      ]
+    },
+    {
+      "tema": "Condicionais if / elif / else",
+      "emoji": "🚦",
+      "breve_descricao": "O comando que faz seu programa escolher caminhos diferentes dependendo da situação.",
+      "explicacao_conceito": "O if testa uma condição. Se for verdadeira, executa um bloco; senão, pula. Com elif você testa outras condições em sequência, e o else é o 'caso contrário' final.\n\nPense num porteiro: ele olha você, decide se barra, se libera, ou se chama o gerente para uma situação especial.",
+      "aplicacao_contexto": "O exercício tem pelo menos três caminhos: barrado (menor de 16), entrada normal (com ingresso ou VIP), e a mensagem especial (ingresso E VIP). Cada um vira um if/elif/else.",
+      "queries_pesquisa": [
+        "if elif else python exemplos",
+        "estrutura condicional em python",
+        "como encadear condições python"
+      ]
+    },
+    {
+      "tema": "Operadores lógicos: and / or",
+      "emoji": "🔗",
+      "breve_descricao": "Os conectores que combinam várias condições numa única decisão.",
+      "explicacao_conceito": "O 'and' (E) só é verdadeiro quando AS DUAS condições são verdadeiras — como precisar de RG e ingresso pra entrar no cinema. O 'or' (OU) é verdadeiro quando PELO MENOS UMA é verdadeira — como pagar com Pix ou cartão.\n\nEsses operadores deixam o código compacto: em vez de vários ifs aninhados, você combina tudo numa linha só.",
+      "aplicacao_contexto": "O coração do exercício: 'ingresso OR lista VIP' libera a entrada; 'ingresso AND lista VIP' dispara a mensagem especial. Escolher errado entre and/or muda totalmente quem entra na festa.",
+      "queries_pesquisa": [
+        "operadores lógicos and or python",
+        "diferença entre and e or programação",
+        "exemplos práticos and or python"
+      ]
+    },
+    {
+      "tema": "Ordem das verificações",
+      "emoji": "🧭",
+      "breve_descricao": "A sequência dos ifs importa: testar o caso mais específico antes do mais geral evita bugs.",
+      "explicacao_conceito": "Quando há vários caminhos possíveis, a ordem em que você testa muda o resultado. Se o caso especial vier depois do caso geral, ele nunca é alcançado, porque o programa já entrou no primeiro if que deu certo.\n\nRegra prática: do mais restritivo (específico) para o mais amplo (genérico).",
+      "aplicacao_contexto": "Se você testar 'tem ingresso or VIP' antes de 'tem ingresso and VIP', a mensagem especial nunca aparece — porque qualquer pessoa com ingresso E VIP também satisfaz a condição mais fraca. Teste o 'and' primeiro.",
+      "queries_pesquisa": [
+        "ordem de condições if python",
+        "por que meu elif não executa python",
+        "boas práticas estrutura condicional"
+      ]
+    }
+  ],
+  "4": [
+    {
+      "tema": "Lendo a jogada do usuário",
+      "emoji": "⌨️",
+      "breve_descricao": "Como capturar a escolha de pedra, papel ou tesoura digitada pelo jogador.",
+      "explicacao_conceito": "A função input() pausa o programa e espera o usuário digitar algo. O que ele digita vira uma string (texto) que você guarda numa variável. É como mandar uma mensagem e esperar a resposta antes de continuar a conversa.\n\nDica esperta: usar .lower() na resposta evita dor de cabeça com 'Pedra' vs 'pedra' vs 'PEDRA'.",
+      "aplicacao_contexto": "No jogo.py, é com input() que o jogador faz sua jogada. Sem isso, não tem partida — o computador estaria jogando sozinho.",
+      "queries_pesquisa": [
+        "função input python para iniciantes",
+        "python input lower string",
+        "como tratar entrada de texto em python"
+      ]
+    },
+    {
+      "tema": "Escolha aleatória do computador",
+      "emoji": "🎲",
+      "breve_descricao": "Usando random.choice() para o computador 'pensar' na jogada dele.",
+      "explicacao_conceito": "random é um módulo da biblioteca padrão do Python — um conjunto de ferramentas prontas que vem junto com a linguagem. Você só precisa escrever 'import random' no topo do arquivo.\n\nA função random.choice(lista) sorteia um item de uma lista. Tipo embaralhar cartas e virar uma: imprevisível a cada rodada.",
+      "aplicacao_contexto": "É o coração do adversário: random.choice(['pedra','papel','tesoura']) faz o computador jogar sem você saber o que vai sair, igual jogar contra um amigo de verdade.",
+      "queries_pesquisa": [
+        "random.choice python exemplo",
+        "módulo random biblioteca padrão python",
+        "como sortear item de uma lista python"
+      ]
+    },
+    {
+      "tema": "Listas em Python",
+      "emoji": "📋",
+      "breve_descricao": "A estrutura que guarda as três opções do jogo num só lugar.",
+      "explicacao_conceito": "Uma lista é uma coleção ordenada de itens, escrita entre colchetes: ['pedra', 'papel', 'tesoura']. Pense numa playlist do Spotify — várias músicas guardadas juntas, em ordem, e você pode pegar uma específica ou sortear.",
+      "aplicacao_contexto": "Você precisa de uma lista com as três jogadas possíveis para entregar ao random.choice(). Sem a lista, o computador não tem de onde escolher.",
+      "queries_pesquisa": [
+        "listas em python para iniciantes",
+        "como criar uma lista python exemplos",
+        "diferença entre lista e string python"
+      ]
+    },
+    {
+      "tema": "if / elif / else",
+      "emoji": "🔀",
+      "breve_descricao": "A lógica que decide quem ganhou a rodada.",
+      "explicacao_conceito": "if/elif/else é como o programa toma decisões. 'Se acontecer X, faça isso; senão, se acontecer Y, faça aquilo; senão, faça outra coisa.' É a árvore de decisões que todo jogo precisa.\n\nNo pedra-papel-tesoura existem combinações específicas que decidem o vencedor — cada uma vira um ramo dessa árvore.",
+      "aplicacao_contexto": "Você vai comparar a jogada do usuário com a do computador. Empate, vitória do jogador ou vitória do PC: cada caso é um if/elif que imprime o resultado.",
+      "queries_pesquisa": [
+        "if elif else python exemplos",
+        "condicionais python pedra papel tesoura",
+        "como comparar strings com if python"
+      ]
+    },
+    {
+      "tema": "Operadores lógicos (and / or)",
+      "emoji": "🧠",
+      "breve_descricao": "Combinando condições para não escrever 9 ifs diferentes.",
+      "explicacao_conceito": "Os operadores 'and' (e) e 'or' (ou) juntam várias condições numa só. 'and' exige que todas sejam verdadeiras; 'or' aceita pelo menos uma. É a diferença entre 'preciso de chave E carteira' e 'aceito pix OU dinheiro'.",
+      "aplicacao_contexto": "Em vez de um if para cada combinação vencedora, você agrupa: se usuário='pedra' and pc='tesoura', OR usuário='tesoura' and pc='papel'... — código mais curto e fácil de ler.",
+      "queries_pesquisa": [
+        "operadores lógicos and or python",
+        "como combinar condições if python",
+        "python and or exemplos práticos"
+      ]
+    }
+  ]
+}

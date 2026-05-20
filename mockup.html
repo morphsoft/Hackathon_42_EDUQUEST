@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="light">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Mockup — Projeto 1: De Volta ao Código</title>
+
+	<!-- Tailwind CDN (suporta as classes do HTML original) -->
+	<script src="https://cdn.tailwindcss.com"></script>
+	<script>
+		// Tokens shadcn + cor Horizonte (#2E4271 → HSL 217 43% 31%)
+		tailwind.config = {
+			darkMode: 'class',
+			theme: {
+				extend: {
+					colors: {
+						background: '#ECECEC',
+						foreground: 'hsl(var(--foreground))',
+						card: { DEFAULT: 'hsl(var(--card))', foreground: 'hsl(var(--card-foreground))' },
+						popover: { DEFAULT: 'hsl(var(--popover))', foreground: 'hsl(var(--popover-foreground))' },
+						primary: { DEFAULT: 'hsl(var(--primary))', foreground: 'hsl(var(--primary-foreground))' },
+						secondary: { DEFAULT: 'hsl(var(--secondary))', foreground: 'hsl(var(--secondary-foreground))' },
+						muted: { DEFAULT: 'hsl(var(--muted))', foreground: 'hsl(var(--muted-foreground))' },
+						accent: { DEFAULT: 'hsl(var(--accent))', foreground: 'hsl(var(--accent-foreground))' },
+						destructive: { DEFAULT: 'hsl(var(--destructive))', foreground: 'hsl(var(--destructive-foreground))' },
+						border: 'hsl(var(--border))',
+						input: 'hsl(var(--input))',
+						ring: 'hsl(var(--ring))',
+						horizonte: { DEFAULT: '#2E4271', light: '#4686D5' },
+					},
+					borderRadius: {
+						lg: 'var(--radius)',
+						md: 'calc(var(--radius) - 2px)',
+						sm: 'calc(var(--radius) - 4px)',
+					},
+				},
+			},
+		};
+	</script>
+
+	<!-- Sonner toast CSS preservado do projeto original -->
+	<link rel="stylesheet" href="./base/css" />
+
+	<!-- Lucide icons (substitui <i data-lucide="..."> por SVG inline) -->
+	<script src="https://unpkg.com/lucide@latest"></script>
+
+	<style>
+		/* ============================================================
+       DESIGN TOKENS (shadcn light + cor Horizonte)
+       ============================================================ */
+		:root {
+			--background: 0 0% 100%;
+			--foreground: 222.2 84% 4.9%;
+			--card: 0 0% 100%;
+			--card-foreground: 222.2 84% 4.9%;
+			--popover: 0 0% 100%;
+			--popover-foreground: 222.2 84% 4.9%;
+			--primary: 217 43% 31%;
+			/* #2E4271 — azul Horizonte */
+			--primary-foreground: 210 40% 98%;
+			--secondary: 210 40% 96.1%;
+			--secondary-foreground: 222.2 47.4% 11.2%;
+			--muted: 210 40% 96.1%;
+			--muted-foreground: 215.4 16.3% 46.9%;
+			--accent: 210 40% 96.1%;
+			--accent-foreground: 222.2 47.4% 11.2%;
+			--destructive: 0 84.2% 60.2%;
+			--destructive-foreground: 210 40% 98%;
+			--border: 214.3 31.8% 91.4%;
+			--input: 214.3 31.8% 91.4%;
+			--ring: 217 43% 31%;
+			--radius: 0.5rem;
+
+			--horizonte: #2E4271;
+			--horizonte-light: #4686D5;
+			--horizonte-soft: rgba(46, 66, 113, 0.08);
+			--horizonte-softer: rgba(46, 66, 113, 0.04);
+		}
+
+		body {
+			font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+				Roboto, "Helvetica Neue", Arial, sans-serif;
+			background: hsl(var(--background));
+			color: hsl(var(--foreground));
+			-webkit-font-smoothing: antialiased;
+		}
+
+		/* ============================================================
+       LAYOUT — container central, row por exercício
+       ============================================================ */
+		.project-shell {
+			max-width: 1280px;
+			margin: 0 auto;
+			padding: 24px 20px 60px;
+		}
+
+		/* Cada exercício é uma "row": drawer principal + caixinha de conceitos.
+       Quando o drawer está fechado → 1 coluna; aberto → 2 colunas. */
+		.exercise-row {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr);
+			gap: 12px;
+			align-items: start;
+			margin-bottom: 12px;
+		}
+
+		@media (min-width: 1024px) {
+			.exercise-row.is-open {
+				grid-template-columns: minmax(0, 1fr) 340px;
+			}
+		}
+
+		/* ============================================================
+       DRAWER DO EXERCÍCIO
+       ============================================================ */
+		details.exercise-drawer {
+			background: hsl(var(--card));
+			border: 1px solid hsl(var(--border));
+			border-radius: 12px;
+			overflow: hidden;
+			transition: border-color 0.2s ease, box-shadow 0.2s ease;
+		}
+
+		details.exercise-drawer:hover {
+			border-color: var(--horizonte-light);
+		}
+
+		details.exercise-drawer[open] {
+			border-color: var(--horizonte);
+			box-shadow: 0 8px 28px -12px rgba(46, 66, 113, 0.25);
+		}
+
+		summary.exercise-summary {
+			list-style: none;
+			padding: 16px 20px;
+			cursor: pointer;
+			display: flex;
+			align-items: center;
+			gap: 14px;
+			user-select: none;
+			transition: background 0.15s ease;
+		}
+
+		summary.exercise-summary:hover {
+			background: var(--horizonte-softer);
+		}
+
+		summary.exercise-summary::-webkit-details-marker {
+			display: none;
+		}
+
+		.ex-num {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: 36px;
+			height: 36px;
+			border-radius: 10px;
+			background: #2E4271;
+			color: white;
+			font-weight: 700;
+			font-size: 14px;
+			flex-shrink: 0;
+			box-shadow: 0 4px 12px -2px rgba(46, 66, 113, 0.4);
+		}
+
+		.ex-title {
+			flex: 1;
+			font-weight: 600;
+			font-size: 15px;
+			color: hsl(var(--foreground));
+			letter-spacing: -0.005em;
+		}
+
+		.ex-file {
+			font-family: ui-monospace, "SF Mono", Menlo, monospace;
+			font-size: 11px;
+			padding: 3px 8px;
+			background: var(--horizonte-soft);
+			color: var(--horizonte);
+			border-radius: 6px;
+			border: 1px solid rgba(46, 66, 113, 0.15);
+			font-weight: 500;
+		}
+
+		.ex-chevron {
+			color: hsl(var(--muted-foreground));
+			font-size: 11px;
+			transition: transform 0.25s ease, color 0.2s ease;
+		}
+
+		details[open] .ex-chevron {
+			transform: rotate(180deg);
+			color: var(--horizonte);
+		}
+
+		.exercise-body {
+			padding: 4px 20px 20px;
+			animation: ex-slide-down 0.3s ease;
+		}
+
+		@keyframes ex-slide-down {
+			from {
+				opacity: 0;
+				transform: translateY(-6px);
+			}
+
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		.exercise-body>p {
+			font-size: 14px;
+			line-height: 1.6;
+			color: hsl(var(--foreground));
+			margin: 0 0 14px 0;
+		}
+
+		.exercise-body code {
+			font-family: ui-monospace, "SF Mono", Menlo, monospace;
+			font-size: 0.92em;
+			background: var(--horizonte-soft);
+			color: var(--horizonte);
+			padding: 1px 6px;
+			border-radius: 4px;
+			font-weight: 500;
+		}
+
+		/* ============================================================
+       TERMINAL DE DEMONSTRAÇÃO — chrome macOS + tema Tokyo Night
+       ============================================================ */
+		.terminal {
+			background: #1a1b26;
+			border-radius: 10px;
+			overflow: hidden;
+			margin: 12px 0;
+			box-shadow: 0 10px 30px -8px rgba(15, 23, 42, 0.35),
+				inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+		}
+
+		.terminal-header {
+			background: linear-gradient(180deg, #2a2d3a 0%, #232532 100%);
+			padding: 9px 14px;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			border-bottom: 1px solid #15161e;
+		}
+
+		.terminal-dots {
+			display: flex;
+			gap: 6px;
+			align-items: center;
+		}
+
+		.terminal-dot {
+			width: 11px;
+			height: 11px;
+			border-radius: 50%;
+			display: block;
+			box-shadow: inset 0 -1px 1px rgba(0, 0, 0, 0.15);
+		}
+
+		.terminal-dot.red {
+			background: #ff5f57;
+		}
+
+		.terminal-dot.yellow {
+			background: #febc2e;
+		}
+
+		.terminal-dot.green {
+			background: #28c840;
+		}
+
+		.terminal-title {
+			flex: 1;
+			text-align: center;
+			font-family: ui-monospace, "SF Mono", Menlo, monospace;
+			font-size: 11px;
+			color: #a9b1d6;
+			letter-spacing: 0.02em;
+		}
+
+		.terminal-body {
+			padding: 14px 16px;
+			font-family: ui-monospace, "SF Mono", Menlo, monospace;
+			font-size: 12.5px;
+			line-height: 1.7;
+			color: #c0caf5;
+			overflow-x: auto;
+		}
+
+		.terminal-line {
+			display: block;
+			white-space: pre;
+		}
+
+		.terminal-prompt {
+			color: #7dcfff;
+		}
+
+		.terminal-prompt::before {
+			content: "$ ";
+			color: #9ece6a;
+			font-weight: 700;
+		}
+
+		.terminal-input {
+			color: #e0af68;
+		}
+
+		.terminal-divider {
+			color: #565a6e;
+		}
+
+		.terminal-output {
+			color: #c0caf5;
+		}
+
+		.terminal-success {
+			color: #9ece6a;
+		}
+
+		.terminal-warn {
+			color: #f7768e;
+		}
+
+		/* Bloco de código (não-terminal) dentro de alertas */
+		.code-snippet {
+			background: #1a1b26;
+			border-radius: 8px;
+			padding: 12px 14px;
+			font-family: ui-monospace, "SF Mono", Menlo, monospace;
+			font-size: 12.5px;
+			line-height: 1.65;
+			color: #c0caf5;
+			overflow-x: auto;
+			margin: 10px 0;
+			white-space: pre;
+		}
+
+		.code-snippet .kw {
+			color: #bb9af7;
+		}
+
+		.code-snippet .fn {
+			color: #7aa2f7;
+		}
+
+		.code-snippet .str {
+			color: #9ece6a;
+		}
+
+		.code-snippet .num {
+			color: #ff9e64;
+		}
+
+		.code-snippet .cmt {
+			color: #565a6e;
+			font-style: italic;
+		}
+
+		.code-snippet .op {
+			color: #89ddff;
+		}
+
+		/* ============================================================
+       ALERTAS (info / dica / atenção)
+       ============================================================ */
+		.alert {
+			border-radius: 8px;
+			padding: 12px 14px;
+			margin: 10px 0;
+			border-left: 3px solid;
+			font-size: 13px;
+			line-height: 1.55;
+		}
+
+		.alert-header {
+			font-weight: 700;
+			font-size: 12px;
+			margin-bottom: 4px;
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+		}
+
+		.alert p {
+			margin: 0 0 6px 0;
+		}
+
+		.alert p:last-child {
+			margin-bottom: 0;
+		}
+
+		.alert ul {
+			margin: 4px 0 8px 0;
+		}
+
+		.alert-info {
+			background: rgba(46, 66, 113, 0.06);
+			border-color: var(--horizonte);
+		}
+
+		.alert-info .alert-header {
+			color: var(--horizonte);
+		}
+
+		.alert-tip {
+			background: rgba(34, 197, 94, 0.07);
+			border-color: #16a34a;
+		}
+
+		.alert-tip .alert-header {
+			color: #15803d;
+		}
+
+		.alert-warn {
+			background: rgba(245, 158, 11, 0.08);
+			border-color: #f59e0b;
+		}
+
+		.alert-warn .alert-header {
+			color: #b45309;
+		}
+
+		/* ============================================================
+       CAIXA DE CONCEITOS (uma por exercício, ao lado do drawer)
+       ============================================================ */
+		.exercise-concepts {
+			display: none;
+			background: hsl(var(--card));
+			border: 1px solid hsl(var(--border));
+			border-radius: 12px;
+			padding: 16px;
+			box-shadow: 0 8px 28px -12px rgba(46, 66, 113, 0.18);
+		}
+
+		@media (min-width: 1024px) {
+			.exercise-concepts {
+				position: sticky;
+				top: 16px;
+				max-height: calc(100vh - 32px);
+				overflow-y: auto;
+			}
+		}
+
+		.exercise-row.is-open .exercise-concepts {
+			display: block;
+			animation: concepts-in 0.3s ease;
+		}
+
+		@keyframes concepts-in {
+			from {
+				opacity: 0;
+				transform: translateX(-12px);
+			}
+
+			to {
+				opacity: 1;
+				transform: translateX(0);
+			}
+		}
+
+		.concepts-header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			margin-bottom: 12px;
+			padding-bottom: 10px;
+			border-bottom: 1px solid hsl(var(--border));
+		}
+
+		.concepts-title {
+			font-size: 12px;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.06em;
+			color: var(--horizonte);
+			display: flex;
+			align-items: center;
+			gap: 6px;
+		}
+
+		.concepts-badge {
+			font-size: 10px;
+			font-weight: 600;
+			padding: 3px 8px;
+			border-radius: 999px;
+			background: var(--horizonte-soft);
+			color: var(--horizonte);
+			border: 1px solid rgba(46, 66, 113, 0.15);
+		}
+
+		/* Cards individuais de conceito (colapsáveis com tooltip no hover) */
+		details.concept-card {
+			background: hsl(var(--muted));
+			border: 1px solid hsl(var(--border));
+			border-radius: 8px;
+			margin-bottom: 8px;
+			overflow: visible;
+			transition: all 0.18s ease;
+			position: relative;
+		}
+
+		details.concept-card:last-child {
+			margin-bottom: 0;
+		}
+
+		details.concept-card:hover {
+			border-color: var(--horizonte-light);
+			transform: translateY(-1px);
+			box-shadow: 0 4px 14px -4px rgba(46, 66, 113, 0.18);
+		}
+
+		details.concept-card[open] {
+			background: hsl(var(--card));
+			border-color: var(--horizonte);
+		}
+
+		summary.concept-summary {
+			list-style: none;
+			padding: 10px 12px;
+			cursor: pointer;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			user-select: none;
+			position: relative;
+		}
+
+		summary.concept-summary::-webkit-details-marker {
+			display: none;
+		}
+
+		.concept-icon {
+			width: 18px;
+			height: 18px;
+			flex-shrink: 0;
+			color: var(--horizonte);
+			stroke-width: 2;
+		}
+		details.concept-card[open] .concept-icon { color: var(--horizonte); }
+
+		.concepts-title-icon {
+			width: 14px;
+			height: 14px;
+			stroke-width: 2.5;
+		}
+
+		.alert-icon {
+			width: 14px;
+			height: 14px;
+			stroke-width: 2.5;
+			flex-shrink: 0;
+		}
+
+		.section-icon {
+			width: 16px;
+			height: 16px;
+			stroke-width: 2;
+			flex-shrink: 0;
+		}
+
+		.concept-name {
+			flex: 1;
+			font-weight: 600;
+			font-size: 13px;
+			color: hsl(var(--foreground));
+			letter-spacing: -0.005em;
+		}
+
+		.concept-chevron {
+			color: hsl(var(--muted-foreground));
+			font-size: 10px;
+			transition: transform 0.2s ease;
+		}
+
+		details.concept-card[open] .concept-chevron {
+			transform: rotate(180deg);
+			color: var(--horizonte);
+		}
+
+		/* Tooltip CSS no hover do summary */
+		.concept-tooltip {
+			position: absolute;
+			bottom: calc(100% + 8px);
+			left: 50%;
+			transform: translateX(-50%) translateY(4px);
+			background: hsl(222 47% 11%);
+			color: #f1f5f9;
+			padding: 8px 11px;
+			border-radius: 8px;
+			font-size: 11.5px;
+			font-weight: 400;
+			line-height: 1.45;
+			width: max-content;
+			max-width: 240px;
+			opacity: 0;
+			pointer-events: none;
+			transition: opacity 0.15s ease, transform 0.15s ease;
+			z-index: 10;
+			box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.4);
+		}
+
+		.concept-tooltip::after {
+			content: "";
+			position: absolute;
+			top: 100%;
+			left: 50%;
+			transform: translateX(-50%);
+			border: 5px solid transparent;
+			border-top-color: hsl(222 47% 11%);
+		}
+
+		summary.concept-summary:hover .concept-tooltip {
+			opacity: 1;
+			transform: translateX(-50%) translateY(0);
+		}
+
+		details.concept-card[open] .concept-tooltip {
+			display: none;
+		}
+
+		.concept-body {
+			padding: 4px 12px 12px;
+			animation: concept-slide 0.2s ease;
+		}
+
+		@keyframes concept-slide {
+			from {
+				opacity: 0;
+				transform: translateY(-4px);
+			}
+
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		.concept-section {
+			margin-top: 8px;
+		}
+
+		.concept-section:first-child {
+			margin-top: 4px;
+		}
+
+		.concept-section-label {
+			font-size: 10px;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.06em;
+			color: var(--horizonte);
+			margin-bottom: 4px;
+		}
+
+		.concept-body p {
+			margin: 0 0 6px 0;
+			font-size: 12.5px;
+			line-height: 1.5;
+			color: hsl(var(--foreground));
+		}
+
+		.concept-body p:last-child {
+			margin-bottom: 0;
+		}
+
+		.concept-body code {
+			font-family: ui-monospace, "SF Mono", Menlo, monospace;
+			font-size: 0.9em;
+			background: var(--horizonte-soft);
+			color: var(--horizonte);
+			padding: 1px 4px;
+			border-radius: 3px;
+		}
+
+		.concept-links {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+			display: flex;
+			flex-direction: column;
+			gap: 4px;
+		}
+
+		.concept-links a {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			padding: 6px 10px;
+			background: var(--horizonte-soft);
+			border: 1px solid rgba(46, 66, 113, 0.12);
+			border-radius: 6px;
+			color: var(--horizonte);
+			text-decoration: none;
+			font-size: 11.5px;
+			font-weight: 500;
+			transition: all 0.15s ease;
+		}
+
+		.concept-links a:hover {
+			background: var(--horizonte);
+			color: white;
+			border-color: var(--horizonte);
+			transform: translateX(2px);
+		}
+
+		.concept-links a::before {
+			content: "→";
+			font-size: 12px;
+			font-weight: 700;
+		}
+	</style>
+</head>
+
+<body class="bg-background text-foreground">
+
+	<!-- HEADER (mesma estrutura que o original) -->
+	<header class="flex h-14 items-center justify-between border-b bg-card px-6">
+		<div class="flex items-center gap-6">
+			<div class="flex items-center gap-2">
+				<div class="relative flex items-center justify-center rounded-lg bg-horizonte aspect-square h-6">
+					<span class="font-bold text-white text-xs">H</span>
+					<div class="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-amber-400"></div>
+				</div>
+				<span class="font-bold tracking-tight text-foreground text-lg">Horizonte TDS</span>
+			</div>
+			<nav class="flex items-center gap-1">
+				<a class="px-3 py-1.5 text-sm rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+					href="#">Início</a>
+				<a class="px-3 py-1.5 text-sm rounded-md text-horizonte font-medium bg-horizonte/10"
+					href="#">Projetos</a>
+			</nav>
+		</div>
+		<div class="flex items-center gap-4">
+			<span class="text-sm text-muted-foreground">Turma 7 Aluno 6</span>
+		</div>
+	</header>
+
+	<main class="project-shell">
+
+		<!-- Header do projeto -->
+		<div class="space-y-3 mb-5">
+			<a class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
+				href="#">
+				<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+					stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<path d="m12 19-7-7 7-7"></path>
+					<path d="M19 12H5"></path>
+				</svg>
+				Voltar aos projetos
+			</a>
+			<div class="flex items-start justify-between gap-3">
+				<div class="space-y-1 min-w-0">
+					<h1 class="text-xl md:text-2xl font-bold tracking-tight">Projeto 1: De Volta ao Código</h1>
+					<p class="text-sm text-muted-foreground max-w-3xl">Bem-vindo ao Bimestre 2! Antes de mergulhar nas
+						estruturas de repetição, este projeto retoma — de forma gradual — os fundamentos que você
+						construiu no bimestre anterior. Cada exercício acrescenta uma camada: começamos com variáveis e
+						cálculos, passamos por decisões e lógica, e terminamos descobrindo que o Python já vem com muito
+						código pronto para usar.</p>
+				</div>
+				<span
+					class="shrink-0 text-[10px] px-2.5 py-1 rounded-full font-semibold bg-muted text-muted-foreground border border-border">Em
+					andamento</span>
+			</div>
+			<div class="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+				<span class="inline-flex items-center gap-1">
+					<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+						stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M8 2v4"></path>
+						<path d="M16 2v4"></path>
+						<rect width="18" height="18" x="3" y="4" rx="2"></rect>
+						<path d="M3 10h18"></path>
+					</svg>
+					27/05/2026 — 29/05/2026
+				</span>
+				<span>10 dias restantes</span>
+			</div>
+		</div>
+
+		<!-- Stepper de etapas do projeto (vindo de base/header.html) -->
+		<div class="rounded-xl border bg-card px-5 py-6 shadow-sm mb-5">
+			<div class="hidden sm:flex items-center">
+				<div class="flex flex-col gap-1.5 shrink-0">
+					<button type="button"
+						class="flex items-center gap-2 px-4 py-2 rounded-md border text-[13px] font-medium transition-all border-horizonte text-white bg-horizonte shadow-sm">
+						<i data-lucide="file-text" class="h-3.5 w-3.5"></i>Meu Projeto
+					</button>
+					<button type="button"
+						class="flex items-center gap-2 px-4 py-2 rounded-md border text-[13px] font-medium transition-all border-blue-300/60 text-blue-600 bg-blue-50 hover:bg-blue-100 hover:border-blue-400/60 shadow-sm">
+						<i data-lucide="folder-open" class="h-3.5 w-3.5"></i>Meus Arquivos
+					</button>
+				</div>
+				<div class="w-px self-stretch bg-border mx-3 shrink-0"></div>
+				<div class="flex-1 grid" style="grid-template-columns: repeat(4, 1fr);">
+					<div class="flex flex-col items-center gap-1.5 relative">
+						<div class="absolute top-4 -translate-y-px left-1/2 right-0 h-0.5 bg-gray-200"></div>
+						<button type="button" class="relative z-10 shrink-0">
+							<div
+								class="h-8 w-8 rounded-full flex items-center justify-center bg-red-300 text-white ring-2 ring-offset-2 ring-offset-card ring-red-500">
+								<i data-lucide="users" class="h-3.5 w-3.5"></i>
+							</div>
+						</button>
+						<button type="button" class="group">
+							<span class="text-[10px] text-center leading-tight max-w-[80px] line-clamp-2 text-red-500 font-medium">Revisão entre Pares</span>
+						</button>
+					</div>
+					<div class="flex flex-col items-center gap-1.5 relative">
+						<div class="absolute top-4 -translate-y-px left-0 right-1/2 h-0.5 bg-gray-200"></div>
+						<div class="absolute top-4 -translate-y-px left-1/2 right-0 h-0.5 bg-gray-200"></div>
+						<button type="button" class="relative z-10 shrink-0">
+							<div
+								class="h-8 w-8 rounded-full flex items-center justify-center bg-red-300 text-white ring-2 ring-offset-2 ring-offset-card ring-red-500">
+								<i data-lucide="book-open" class="h-3.5 w-3.5"></i>
+							</div>
+						</button>
+						<button type="button" class="group">
+							<span class="text-[10px] text-center leading-tight max-w-[80px] line-clamp-2 text-red-500 font-medium">Log do Autor</span>
+						</button>
+					</div>
+					<div class="flex flex-col items-center gap-1.5 relative">
+						<div class="absolute top-4 -translate-y-px left-0 right-1/2 h-0.5 bg-gray-200"></div>
+						<div class="absolute top-4 -translate-y-px left-1/2 right-0 h-0.5 bg-gray-200"></div>
+						<button type="button" class="relative z-10 shrink-0">
+							<div
+								class="h-8 w-8 rounded-full flex items-center justify-center bg-red-300 text-white ring-2 ring-offset-2 ring-offset-card ring-red-500">
+								<i data-lucide="upload" class="h-3.5 w-3.5"></i>
+							</div>
+						</button>
+						<button type="button" class="group">
+							<span class="text-[10px] text-center leading-tight max-w-[80px] line-clamp-2 text-red-500 font-medium">Entrega</span>
+						</button>
+					</div>
+					<div class="flex flex-col items-center gap-1.5 relative">
+						<div class="absolute top-4 -translate-y-px left-0 right-1/2 h-0.5 bg-gray-200"></div>
+						<button type="button" class="relative z-10 shrink-0">
+							<div
+								class="h-8 w-8 rounded-full flex items-center justify-center bg-horizonte text-white ring-2 ring-offset-2 ring-offset-card ring-horizonte/70 animate-pulse">
+								<i data-lucide="star" class="h-3.5 w-3.5"></i>
+							</div>
+						</button>
+						<button type="button" class="group">
+							<span class="text-[10px] text-center leading-tight max-w-[80px] line-clamp-2 text-horizonte font-semibold">Validação</span>
+						</button>
+					</div>
+				</div>
+			</div>
+			<!-- Versão mobile do stepper -->
+			<div class="sm:hidden space-y-3">
+				<div class="flex flex-wrap gap-2">
+					<button type="button"
+						class="flex items-center gap-2 px-4 py-2 rounded-md border text-[13px] font-medium border-horizonte text-white bg-horizonte shadow-sm">
+						<i data-lucide="file-text" class="h-3.5 w-3.5"></i>Meu Projeto
+					</button>
+					<button type="button"
+						class="flex items-center gap-2 px-4 py-2 rounded-md border text-[13px] font-medium border-blue-300/60 text-blue-600 bg-blue-50 shadow-sm">
+						<i data-lucide="folder-open" class="h-3.5 w-3.5"></i>Meus Arquivos
+					</button>
+				</div>
+				<div class="h-px w-full bg-border"></div>
+				<div class="flex flex-col gap-3">
+					<div class="flex items-center gap-3">
+						<div class="h-7 w-7 rounded-full flex items-center justify-center bg-red-300 text-white ring-2 ring-offset-2 ring-offset-card ring-red-500">
+							<i data-lucide="users" class="h-3.5 w-3.5"></i>
+						</div>
+						<span class="flex-1 text-xs text-red-500 font-medium">Revisão entre Pares</span>
+						<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-red-500/10 text-red-500">Não concluído</span>
+					</div>
+					<div class="flex items-center gap-3">
+						<div class="h-7 w-7 rounded-full flex items-center justify-center bg-red-300 text-white ring-2 ring-offset-2 ring-offset-card ring-red-500">
+							<i data-lucide="book-open" class="h-3.5 w-3.5"></i>
+						</div>
+						<span class="flex-1 text-xs text-red-500 font-medium">Log do Autor</span>
+						<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-red-500/10 text-red-500">Não concluído</span>
+					</div>
+					<div class="flex items-center gap-3">
+						<div class="h-7 w-7 rounded-full flex items-center justify-center bg-red-300 text-white ring-2 ring-offset-2 ring-offset-card ring-red-500">
+							<i data-lucide="upload" class="h-3.5 w-3.5"></i>
+						</div>
+						<span class="flex-1 text-xs text-red-500 font-medium">Entrega</span>
+						<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-red-500/10 text-red-500">Não concluído</span>
+					</div>
+					<div class="flex items-center gap-3">
+						<div class="h-7 w-7 rounded-full flex items-center justify-center bg-horizonte text-white ring-2 ring-offset-2 ring-offset-card ring-horizonte/70 animate-pulse">
+							<i data-lucide="star" class="h-3.5 w-3.5"></i>
+						</div>
+						<span class="flex-1 text-xs text-horizonte font-semibold">Validação</span>
+						<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-horizonte/10 text-horizonte">Em andamento</span>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Bloco de Instruções Gerais -->
+		<div class="rounded-xl border border-border bg-card shadow-sm mb-6 overflow-hidden">
+			<div class="flex items-center gap-2 px-5 py-3 border-b border-border bg-horizonte/5">
+				<i data-lucide="book-marked" class="section-icon text-horizonte"></i>
+				<h3 class="text-sm font-bold tracking-tight text-horizonte">Instruções Gerais</h3>
+			</div>
+			<div class="grid md:grid-cols-2 gap-0 divide-y md:divide-y-0 md:divide-x divide-border">
+
+				<!-- Objetivos -->
+				<div class="p-5">
+					<div class="flex items-center gap-2 mb-3">
+						<i data-lucide="target" class="section-icon text-horizonte"></i>
+						<h4 class="text-xs font-bold uppercase tracking-wider text-horizonte">Objetivo</h4>
+					</div>
+					<ul class="space-y-2 text-sm text-foreground">
+						<li class="flex items-start gap-2">
+							<i data-lucide="check" class="w-4 h-4 mt-0.5 shrink-0 text-horizonte"></i>
+							<span>Retomar variáveis, <code class="bg-muted px-1 py-0.5 rounded text-xs">input()</code>, tipos de dados e operadores aritméticos</span>
+						</li>
+						<li class="flex items-start gap-2">
+							<i data-lucide="check" class="w-4 h-4 mt-0.5 shrink-0 text-horizonte"></i>
+							<span>Revisar comparações (<code class="bg-muted px-1 py-0.5 rounded text-xs">if/else</code>) e operadores lógicos (<code class="bg-muted px-1 py-0.5 rounded text-xs">and</code>, <code class="bg-muted px-1 py-0.5 rounded text-xs">or</code>, <code class="bg-muted px-1 py-0.5 rounded text-xs">not</code>)</span>
+						</li>
+						<li class="flex items-start gap-2">
+							<i data-lucide="check" class="w-4 h-4 mt-0.5 shrink-0 text-horizonte"></i>
+							<span>Praticar <code class="bg-muted px-1 py-0.5 rounded text-xs">elif</code> para múltiplas condições encadeadas</span>
+						</li>
+						<li class="flex items-start gap-2">
+							<i data-lucide="check" class="w-4 h-4 mt-0.5 shrink-0 text-horizonte"></i>
+							<span>Conhecer o conceito de módulos e aprender a usar <code class="bg-muted px-1 py-0.5 rounded text-xs">import random</code></span>
+						</li>
+						<li class="flex items-start gap-2">
+							<i data-lucide="check" class="w-4 h-4 mt-0.5 shrink-0 text-horizonte"></i>
+							<span>Praticar a colaboração através de uma sessão de revisão entre pares</span>
+						</li>
+					</ul>
+				</div>
+
+				<!-- Duração -->
+				<div class="p-5">
+					<div class="flex items-center gap-2 mb-3">
+						<i data-lucide="clock" class="section-icon text-horizonte"></i>
+						<h4 class="text-xs font-bold uppercase tracking-wider text-horizonte">Duração do Projeto</h4>
+					</div>
+					<p class="text-sm text-foreground mb-2">Este projeto dura <strong>4 horas-aula (3h20m)</strong>.</p>
+					<p class="text-sm text-muted-foreground mb-3">Todo o tempo disponível é para o desenvolvimento do projeto com a ajuda dos colegas.</p>
+					<div class="rounded-lg border border-horizonte/15 bg-horizonte/[0.04] p-3">
+						<p class="text-xs font-semibold text-horizonte mb-2 flex items-center gap-1.5">
+							<i data-lucide="hourglass" class="w-3.5 h-3.5"></i>
+							Últimos 50 minutos da última aula
+						</p>
+						<ul class="space-y-1.5 text-sm text-foreground">
+							<li class="flex items-center gap-2">
+								<span class="font-mono text-xs font-semibold text-horizonte bg-horizonte/10 px-1.5 py-0.5 rounded">40min</span>
+								<span>Revisão entre pares</span>
+							</li>
+							<li class="flex items-center gap-2">
+								<span class="font-mono text-xs font-semibold text-horizonte bg-horizonte/10 px-1.5 py-0.5 rounded">10min</span>
+								<span>Log do aluno e entrega final</span>
+							</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Seção de Exercícios -->
+		<h2 class="text-base font-bold mb-3 flex items-center gap-2">
+			Exercícios
+			<span class="text-xs font-normal text-muted-foreground">— clique para expandir</span>
+		</h2>
+
+		<!-- ============================================================
+         EXERCÍCIO 1
+         ============================================================ -->
+		<div class="exercise-row" data-row="1">
+			<details class="exercise-drawer" data-exercise="1">
+				<summary class="exercise-summary">
+					<span class="ex-num">01</span>
+					<span class="ex-title">Calculadora de Gorjeta</span>
+					<span class="ex-file">gorjeta.py</span>
+					<i data-lucide="chevron-down" class="ex-chevron w-4 h-4"></i>
+				</summary>
+				<div class="exercise-body">
+					<p>Crie um programa que calcula quanto cada pessoa deve pagar em uma saída em grupo. Ele pede o nome
+						do restaurante, o valor total da conta, o percentual de gorjeta e o número de pessoas. Ao final,
+						exibe o valor da gorjeta, o total com gorjeta e a parte de cada pessoa.</p>
+
+					<div class="terminal">
+						<div class="terminal-header">
+							<div class="terminal-dots"><span class="terminal-dot red"></span><span
+									class="terminal-dot yellow"></span><span class="terminal-dot green"></span></div>
+							<span class="terminal-title">bash — gorjeta.py</span>
+						</div>
+						<div class="terminal-body"><span class="terminal-line terminal-prompt">python
+								gorjeta.py</span><span class="terminal-line terminal-output">Restaurante: <span
+									class="terminal-input">Cantina do Zé</span></span><span
+								class="terminal-line terminal-output">Valor da conta (R$): <span
+									class="terminal-input">120.00</span></span><span
+								class="terminal-line terminal-output">Gorjeta (%): <span
+									class="terminal-input">10</span></span><span
+								class="terminal-line terminal-output">Número de pessoas: <span
+									class="terminal-input">4</span></span><span
+								class="terminal-line terminal-divider">───</span><span
+								class="terminal-line terminal-success">Gorjeta (10%): R$ 12.00</span><span
+								class="terminal-line terminal-success">Total com gorjeta: R$ 132.00</span><span
+								class="terminal-line terminal-success">Cada pessoa paga: R$ 33.00</span></div>
+					</div>
+
+					<div class="terminal">
+						<div class="terminal-header">
+							<div class="terminal-dots"><span class="terminal-dot red"></span><span
+									class="terminal-dot yellow"></span><span class="terminal-dot green"></span></div>
+							<span class="terminal-title">bash — gorjeta.py (outro grupo)</span>
+						</div>
+						<div class="terminal-body"><span class="terminal-line terminal-prompt">python
+								gorjeta.py</span><span class="terminal-line terminal-output">Restaurante: <span
+									class="terminal-input">Sushi &amp; Cia</span></span><span
+								class="terminal-line terminal-output">Valor da conta (R$): <span
+									class="terminal-input">85.50</span></span><span
+								class="terminal-line terminal-output">Gorjeta (%): <span
+									class="terminal-input">15</span></span><span
+								class="terminal-line terminal-output">Número de pessoas: <span
+									class="terminal-input">3</span></span><span
+								class="terminal-line terminal-divider">───</span><span
+								class="terminal-line terminal-success">Gorjeta (15%): R$ 12.83</span><span
+								class="terminal-line terminal-success">Total com gorjeta: R$ 98.33</span><span
+								class="terminal-line terminal-success">Cada pessoa paga: R$ 32.78</span></div>
+					</div>
+
+					<div class="alert alert-info">
+						<div class="alert-header"><i data-lucide="info" class="alert-icon"></i> Informação · Calculando gorjeta e divisão</div>
+						<p>O valor da gorjeta é uma porcentagem do total da conta:</p>
+						<pre class="code-snippet">valor_gorjeta = conta <span class="op">*</span> (percentual <span class="op">/</span> <span class="num">100</span>)
+total = conta <span class="op">+</span> valor_gorjeta
+por_pessoa = total <span class="op">/</span> pessoas</pre>
+						<p>Para exibir com 2 casas decimais:</p>
+						<pre class="code-snippet"><span class="fn">print</span>(<span class="str">f"Gorjeta ({percentual:.0f}%): R$ {valor_gorjeta:.2f}"</span>)
+<span class="fn">print</span>(<span class="str">f"Total com gorjeta: R$ {total:.2f}"</span>)
+<span class="fn">print</span>(<span class="str">f"Cada pessoa paga: R$ {por_pessoa:.2f}"</span>)</pre>
+					</div>
+
+					<div class="alert alert-tip">
+						<div class="alert-header"><i data-lucide="lightbulb" class="alert-icon"></i> Dica</div>
+						<p>Use <code>float(input(...))</code> para a conta e a gorjeta, e <code>int(input(...))</code>
+							para o número de pessoas — afinal, não existe meia pessoa!</p>
+					</div>
+
+					<div class="alert alert-warn">
+						<div class="alert-header"><i data-lucide="triangle-alert" class="alert-icon"></i> Atenção</div>
+						<p><code>percentual / 100</code> converte, por exemplo, <code>10</code> em <code>0.10</code>.
+							Sem essa divisão, multiplicar por <code>10</code> daria uma gorjeta dez vezes maior que a
+							conta!</p>
+					</div>
+				</div>
+			</details>
+
+			<aside class="exercise-concepts" data-concepts="1">
+                <div class="concepts-header">
+                    <span class="concepts-title"><i data-lucide="book-open" class="concepts-title-icon"></i> Conceitos relacionados</span>
+                    <span class="concepts-badge">4 cards</span>
+                </div>
+                <details class="concept-card">
+                    <summary class="concept-summary">
+                        <i data-lucide="package" class="concept-icon"></i>
+                        <span class="concept-name">Variáveis: guardando informação</span>
+                        <i data-lucide="chevron-down" class="concept-chevron w-3.5 h-3.5"></i>
+                        <span class="concept-tooltip">Caixinhas com nome onde você guarda dados para usar depois no programa.</span>
+                    </summary>
+                    <div class="concept-body">
+                        <div class="concept-section">
+                            <div class="concept-section-label">O conceito</div>
+                            <p>Variável é como um marcador num quadro: você dá um nome (ex: conta) e associa um valor a ele. Depois, sempre que escrever esse nome, o Python vai buscar o valor guardado.</p><p>Isso é essencial porque um programa raramente usa um dado só uma vez — você guarda para reaproveitar em contas, mensagens e comparações.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">No seu projeto</div>
+                            <p>Na calculadora de gorjeta você vai precisar de pelo menos quatro variáveis: nome_restaurante, conta, percentual e pessoas. Cada uma guarda uma informação que o usuário digitou, e você vai combiná-las nas contas finais.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">Vai mais fundo</div>
+                            <ul class="concept-links"><li><a href="https://www.google.com/search?q=o%20que%20%C3%A9%20vari%C3%A1vel%20em%20Python" target="_blank" rel="noopener">o que é variável em Python</a></li><li><a href="https://www.google.com/search?q=como%20nomear%20vari%C3%A1veis%20em%20Python%20boas%20pr%C3%A1ticas" target="_blank" rel="noopener">como nomear variáveis em Python boas práticas</a></li><li><a href="https://www.google.com/search?q=exemplos%20de%20vari%C3%A1veis%20Python%20iniciantes" target="_blank" rel="noopener">exemplos de variáveis Python iniciantes</a></li></ul>
+                        </div>
+                    </div>
+                </details>
+                <details class="concept-card">
+                    <summary class="concept-summary">
+                        <i data-lucide="lightbulb" class="concept-icon"></i>
+                        <span class="concept-name">input() e conversão de tipos</span>
+                        <i data-lucide="chevron-down" class="concept-chevron w-3.5 h-3.5"></i>
+                        <span class="concept-tooltip">Tudo que o usuário digita chega como texto — você precisa converter para número.</span>
+                    </summary>
+                    <div class="concept-body">
+                        <div class="concept-section">
+                            <div class="concept-section-label">O conceito</div>
+                            <p>A função input() pausa o programa e espera o usuário digitar algo. O detalhe importante: o que ela devolve é sempre texto (string), mesmo que a pessoa digite &#x27;50&#x27;.</p><p>Para fazer contas, você precisa converter: float() transforma em número com vírgula (ex: 49.90) e int() em número inteiro (ex: 4 pessoas).</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">No seu projeto</div>
+                            <p>No exercício, o nome do restaurante fica como texto mesmo. Mas a conta precisa de float() (pode ter centavos), o percentual também (15.5%, por exemplo), e o número de pessoas usa int() — afinal, não existe 2,5 pessoas dividindo a conta.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">Vai mais fundo</div>
+                            <ul class="concept-links"><li><a href="https://www.google.com/search?q=fun%C3%A7%C3%A3o%20input%20Python%20exemplos" target="_blank" rel="noopener">função input Python exemplos</a></li><li><a href="https://www.google.com/search?q=diferen%C3%A7a%20entre%20int%20float%20string%20Python" target="_blank" rel="noopener">diferença entre int float string Python</a></li><li><a href="https://www.google.com/search?q=como%20converter%20string%20em%20n%C3%BAmero%20Python" target="_blank" rel="noopener">como converter string em número Python</a></li></ul>
+                        </div>
+                    </div>
+                </details>
+                <details class="concept-card">
+                    <summary class="concept-summary">
+                        <i data-lucide="divide" class="concept-icon"></i>
+                        <span class="concept-name">Operadores aritméticos</span>
+                        <i data-lucide="chevron-down" class="concept-chevron w-3.5 h-3.5"></i>
+                        <span class="concept-tooltip">Os símbolos +, -, *, / e como o Python faz contas para você.</span>
+                    </summary>
+                    <div class="concept-body">
+                        <div class="concept-section">
+                            <div class="concept-section-label">O conceito</div>
+                            <p>Python usa símbolos parecidos com os da matemática: + soma, - subtrai, * multiplica e / divide. Você pode combinar várias operações numa linha só, e os parênteses controlam a ordem, igualzinho na escola.</p><p>Para calcular uma porcentagem, basta multiplicar pelo valor dividido por 100: conta * (percentual / 100).</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">No seu projeto</div>
+                            <p>Você vai precisar de três contas: gorjeta = conta * percentual/100, total = conta + gorjeta, e por_pessoa = total / pessoas. Três linhas simples que resolvem o problema inteiro.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">Vai mais fundo</div>
+                            <ul class="concept-links"><li><a href="https://www.google.com/search?q=operadores%20aritm%C3%A9ticos%20Python" target="_blank" rel="noopener">operadores aritméticos Python</a></li><li><a href="https://www.google.com/search?q=calcular%20porcentagem%20Python" target="_blank" rel="noopener">calcular porcentagem Python</a></li><li><a href="https://www.google.com/search?q=ordem%20de%20preced%C3%AAncia%20operadores%20Python" target="_blank" rel="noopener">ordem de precedência operadores Python</a></li></ul>
+                        </div>
+                    </div>
+                </details>
+                <details class="concept-card">
+                    <summary class="concept-summary">
+                        <i data-lucide="type" class="concept-icon"></i>
+                        <span class="concept-name">f-strings e formatação :.2f</span>
+                        <i data-lucide="chevron-down" class="concept-chevron w-3.5 h-3.5"></i>
+                        <span class="concept-tooltip">Como montar mensagens com variáveis dentro e mostrar valores com 2 casas decimais.</span>
+                    </summary>
+                    <div class="concept-body">
+                        <div class="concept-section">
+                            <div class="concept-section-label">O conceito</div>
+                            <p>f-string é uma forma de escrever texto colocando variáveis no meio. Basta começar a string com f e usar chaves: f&#x27;Olá, {nome}!&#x27;. O Python substitui {nome} pelo valor da variável.</p><p>Dentro das chaves você também formata números. {valor:.2f} mostra o número com exatamente 2 casas decimais — perfeito para dinheiro (R$ 49.90 em vez de 49.8999999).</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">No seu projeto</div>
+                            <p>Na hora de mostrar o resultado, você vai escrever algo como: print(f&#x27;Gorjeta: R$ {gorjeta:.2f}&#x27;). Sem o :.2f, valores como 7.485 apareceriam quebrados e a saída ficaria feia para o cliente do restaurante.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">Vai mais fundo</div>
+                            <ul class="concept-links"><li><a href="https://www.google.com/search?q=f-string%20Python%20tutorial" target="_blank" rel="noopener">f-string Python tutorial</a></li><li><a href="https://www.google.com/search?q=formatar%20n%C3%BAmero%202%20casas%20decimais%20Python" target="_blank" rel="noopener">formatar número 2 casas decimais Python</a></li><li><a href="https://www.google.com/search?q=f-string%20%3A.2f%20explica%C3%A7%C3%A3o" target="_blank" rel="noopener">f-string :.2f explicação</a></li></ul>
+                        </div>
+                    </div>
+                </details>
+            </aside>
+		</div>
+
+		<!-- ============================================================
+         EXERCÍCIO 2
+         ============================================================ -->
+		<div class="exercise-row" data-row="2">
+			<details class="exercise-drawer" data-exercise="2">
+				<summary class="exercise-summary">
+					<span class="ex-num">02</span>
+					<span class="ex-title">Classificador de Notas</span>
+					<span class="ex-file">classificador.py</span>
+					<i data-lucide="chevron-down" class="ex-chevron w-4 h-4"></i>
+				</summary>
+				<div class="exercise-body">
+					<p>Crie um programa que lê 3 notas de um aluno, calcula a média e exibe o resultado da situação. Use
+						<code>if/elif/else</code> para classificar.
+					</p>
+
+					<div class="terminal">
+						<div class="terminal-header">
+							<div class="terminal-dots"><span class="terminal-dot red"></span><span
+									class="terminal-dot yellow"></span><span class="terminal-dot green"></span></div>
+							<span class="terminal-title">bash — classificador.py (aprovado)</span>
+						</div>
+						<div class="terminal-body"><span class="terminal-line terminal-prompt">python
+								classificador.py</span><span class="terminal-line terminal-output">Nota 1: <span
+									class="terminal-input">7.5</span></span><span
+								class="terminal-line terminal-output">Nota 2: <span
+									class="terminal-input">8.0</span></span><span
+								class="terminal-line terminal-output">Nota 3: <span
+									class="terminal-input">6.5</span></span><span
+								class="terminal-line terminal-success">Média: 7.33 — Aprovado</span></div>
+					</div>
+
+					<div class="terminal">
+						<div class="terminal-header">
+							<div class="terminal-dots"><span class="terminal-dot red"></span><span
+									class="terminal-dot yellow"></span><span class="terminal-dot green"></span></div>
+							<span class="terminal-title">bash — classificador.py (recuperação)</span>
+						</div>
+						<div class="terminal-body"><span class="terminal-line terminal-prompt">python
+								classificador.py</span><span class="terminal-line terminal-output">Nota 1: <span
+									class="terminal-input">5.0</span></span><span
+								class="terminal-line terminal-output">Nota 2: <span
+									class="terminal-input">5.5</span></span><span
+								class="terminal-line terminal-output">Nota 3: <span
+									class="terminal-input">4.5</span></span><span
+								class="terminal-line terminal-warn">Média: 5.00 — Recuperação</span></div>
+					</div>
+
+					<div class="terminal">
+						<div class="terminal-header">
+							<div class="terminal-dots"><span class="terminal-dot red"></span><span
+									class="terminal-dot yellow"></span><span class="terminal-dot green"></span></div>
+							<span class="terminal-title">bash — classificador.py (reprovado)</span>
+						</div>
+						<div class="terminal-body"><span class="terminal-line terminal-prompt">python
+								classificador.py</span><span class="terminal-line terminal-output">Nota 1: <span
+									class="terminal-input">3.0</span></span><span
+								class="terminal-line terminal-output">Nota 2: <span
+									class="terminal-input">4.0</span></span><span
+								class="terminal-line terminal-output">Nota 3: <span
+									class="terminal-input">2.0</span></span><span
+								class="terminal-line terminal-warn">Média: 3.00 — Reprovado</span></div>
+					</div>
+
+					<div class="alert alert-info">
+						<div class="alert-header"><i data-lucide="info" class="alert-icon"></i> Informação · estrutura <code>elif</code></div>
+						<p>Quando há mais de dois resultados possíveis, use <code>elif</code> para encadear as
+							condições:</p>
+						<pre class="code-snippet"><span class="kw">if</span> media <span class="op">&gt;=</span> <span class="num">6.0</span>:
+    <span class="fn">print</span>(<span class="str">"Aprovado"</span>)
+<span class="kw">elif</span> media <span class="op">&gt;=</span> <span class="num">5.0</span>:
+    <span class="fn">print</span>(<span class="str">"Recuperação"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"Reprovado"</span>)</pre>
+						<p>O Python verifica cada condição em ordem — assim que encontra uma verdadeira, executa o bloco
+							e pula o restante.</p>
+					</div>
+
+					<div class="alert alert-tip">
+						<div class="alert-header"><i data-lucide="lightbulb" class="alert-icon"></i> Dica</div>
+						<p>Para exibir a média com exatamente 2 casas decimais: <code>f"{media:.2f}"</code></p>
+					</div>
+
+					<div class="alert alert-warn">
+						<div class="alert-header"><i data-lucide="triangle-alert" class="alert-icon"></i> Atenção</div>
+						<p>Cuidado com a ordem das condições no <code>elif</code>. Se você colocar
+							<code>media &gt;= 5.0</code> antes de <code>media &gt;= 6.0</code>, um aluno com nota 7.0
+							seria classificado como "Recuperação" — o que está errado!
+						</p>
+					</div>
+				</div>
+			</details>
+
+			<aside class="exercise-concepts" data-concepts="2">
+                <div class="concepts-header">
+                    <span class="concepts-title"><i data-lucide="book-open" class="concepts-title-icon"></i> Conceitos relacionados</span>
+                    <span class="concepts-badge">4 cards</span>
+                </div>
+                <details class="concept-card">
+                    <summary class="concept-summary">
+                        <i data-lucide="lightbulb" class="concept-icon"></i>
+                        <span class="concept-name">Entrada de Dados com input()</span>
+                        <i data-lucide="chevron-down" class="concept-chevron w-3.5 h-3.5"></i>
+                        <span class="concept-tooltip">Como capturar informações digitadas pelo usuário e transformá-las em números.</span>
+                    </summary>
+                    <div class="concept-body">
+                        <div class="concept-section">
+                            <div class="concept-section-label">O conceito</div>
+                            <p>A função input() é a porta de entrada do seu programa: ela pausa tudo e espera o usuário digitar algo. Mas tem uma pegadinha — ela sempre devolve um texto (string), mesmo que você digite &#x27;7&#x27;.</p><p>Para fazer contas, você precisa converter esse texto em número usando float() (para decimais) ou int() (inteiros). É tipo pedir um ingrediente e precisar tirar da embalagem antes de cozinhar.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">No seu projeto</div>
+                            <p>No classificador, você vai pedir 3 notas ao usuário. Cada nota precisa virar float (pois notas podem ser 7.5, 8.3...) antes de entrar na média. Sem a conversão, o Python reclama na hora de somar.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">Vai mais fundo</div>
+                            <ul class="concept-links"><li><a href="https://www.google.com/search?q=fun%C3%A7%C3%A3o%20input%20em%20Python%20para%20iniciantes" target="_blank" rel="noopener">função input em Python para iniciantes</a></li><li><a href="https://www.google.com/search?q=converter%20string%20em%20float%20Python" target="_blank" rel="noopener">converter string em float Python</a></li><li><a href="https://www.google.com/search?q=diferen%C3%A7a%20entre%20int%20e%20float%20Python" target="_blank" rel="noopener">diferença entre int e float Python</a></li></ul>
+                        </div>
+                    </div>
+                </details>
+                <details class="concept-card">
+                    <summary class="concept-summary">
+                        <i data-lucide="divide" class="concept-icon"></i>
+                        <span class="concept-name">Operadores Aritméticos</span>
+                        <i data-lucide="chevron-down" class="concept-chevron w-3.5 h-3.5"></i>
+                        <span class="concept-tooltip">As ferramentas básicas para o Python fazer contas — soma, divisão e calcular médias.</span>
+                    </summary>
+                    <div class="concept-body">
+                        <div class="concept-section">
+                            <div class="concept-section-label">O conceito</div>
+                            <p>Python entende os símbolos matemáticos quase como uma calculadora: + soma, - subtrai, * multiplica e / divide. A ordem das operações também vale (parênteses primeiro!).</p><p>Para calcular uma média, você soma os valores e divide pela quantidade. Os parênteses são essenciais para o Python não dividir só a última nota.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">No seu projeto</div>
+                            <p>A média do classificador é (nota1 + nota2 + nota3) / 3. Sem os parênteses envolvendo a soma, o Python dividiria apenas nota3 por 3 e somaria às outras — resultado completamente errado.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">Vai mais fundo</div>
+                            <ul class="concept-links"><li><a href="https://www.google.com/search?q=operadores%20aritm%C3%A9ticos%20Python%20exemplos" target="_blank" rel="noopener">operadores aritméticos Python exemplos</a></li><li><a href="https://www.google.com/search?q=como%20calcular%20m%C3%A9dia%20em%20Python" target="_blank" rel="noopener">como calcular média em Python</a></li><li><a href="https://www.google.com/search?q=ordem%20de%20preced%C3%AAncia%20operadores%20Python" target="_blank" rel="noopener">ordem de precedência operadores Python</a></li></ul>
+                        </div>
+                    </div>
+                </details>
+                <details class="concept-card">
+                    <summary class="concept-summary">
+                        <i data-lucide="lightbulb" class="concept-icon"></i>
+                        <span class="concept-name">Condicionais if / elif / else</span>
+                        <i data-lucide="chevron-down" class="concept-chevron w-3.5 h-3.5"></i>
+                        <span class="concept-tooltip">Como o programa toma decisões diferentes dependendo do valor que aparece.</span>
+                    </summary>
+                    <div class="concept-body">
+                        <div class="concept-section">
+                            <div class="concept-section-label">O conceito</div>
+                            <p>O if/elif/else é como uma sequência de perguntas que o Python faz de cima para baixo. Assim que uma resposta dá &#x27;verdadeiro&#x27;, ele executa aquele bloco e ignora o resto. É parecido com escolher fila no mercado: você entra na primeira que serve.</p><p>O else é a rede de segurança — roda quando nenhuma das condições anteriores deu certo.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">No seu projeto</div>
+                            <p>No classificador, a ordem importa: testar primeiro se média ≥ 6 (Aprovado), depois ≥ 5 (Recuperação) e o else cobre o resto (Reprovado). Se você inverter, todo mundo cai na primeira faixa errada.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">Vai mais fundo</div>
+                            <ul class="concept-links"><li><a href="https://www.google.com/search?q=if%20elif%20else%20Python%20explicado" target="_blank" rel="noopener">if elif else Python explicado</a></li><li><a href="https://www.google.com/search?q=exemplos%20de%20condicionais%20Python%20ensino%20m%C3%A9dio" target="_blank" rel="noopener">exemplos de condicionais Python ensino médio</a></li><li><a href="https://www.google.com/search?q=erros%20comuns%20com%20if%20elif%20Python" target="_blank" rel="noopener">erros comuns com if elif Python</a></li></ul>
+                        </div>
+                    </div>
+                </details>
+                <details class="concept-card">
+                    <summary class="concept-summary">
+                        <i data-lucide="scale" class="concept-icon"></i>
+                        <span class="concept-name">Operadores de Comparação</span>
+                        <i data-lucide="chevron-down" class="concept-chevron w-3.5 h-3.5"></i>
+                        <span class="concept-tooltip">Os símbolos que comparam valores e devolvem verdadeiro ou falso.</span>
+                    </summary>
+                    <div class="concept-body">
+                        <div class="concept-section">
+                            <div class="concept-section-label">O conceito</div>
+                            <p>Para o if decidir alguma coisa, ele precisa de uma pergunta que tenha resposta sim ou não. Os operadores &gt;, &lt;, &gt;=, &lt;=, == e != fazem esse papel. O &gt;= significa &#x27;maior ou igual a&#x27;.</p><p>Detalhe importante: == (dois iguais) compara, enquanto = (um só) atribui valor a uma variável. Confundir os dois é o erro número um de quem está começando.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">No seu projeto</div>
+                            <p>As faixas do classificador dependem desses operadores: media &gt;= 6 inclui exatamente o 6 como Aprovado. Se você usasse só &gt;, alguém com média 6.0 iria para recuperação — injusto!</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">Vai mais fundo</div>
+                            <ul class="concept-links"><li><a href="https://www.google.com/search?q=operadores%20de%20compara%C3%A7%C3%A3o%20Python" target="_blank" rel="noopener">operadores de comparação Python</a></li><li><a href="https://www.google.com/search?q=diferen%C3%A7a%20entre%20%3D%3D%20e%20%3D%20Python" target="_blank" rel="noopener">diferença entre == e = Python</a></li><li><a href="https://www.google.com/search?q=maior%20ou%20igual%20Python%20como%20usar" target="_blank" rel="noopener">maior ou igual Python como usar</a></li></ul>
+                        </div>
+                    </div>
+                </details>
+            </aside>
+		</div>
+
+		<!-- ============================================================
+         EXERCÍCIO 3
+         ============================================================ -->
+		<div class="exercise-row" data-row="3">
+			<details class="exercise-drawer" data-exercise="3">
+				<summary class="exercise-summary">
+					<span class="ex-num">03</span>
+					<span class="ex-title">Verificador de Acesso</span>
+					<span class="ex-file">acesso.py</span>
+					<i data-lucide="chevron-down" class="ex-chevron w-4 h-4"></i>
+				</summary>
+				<div class="exercise-body">
+					<p>Crie um programa que verifica se uma pessoa pode entrar em um evento. As regras são:</p>
+					<ul class="text-sm space-y-1 pl-5 list-disc mb-3 text-foreground">
+						<li>Menores de 16 anos não entram, independente de qualquer coisa.</li>
+						<li>A partir de 16 anos, é preciso ter ingresso <strong>ou</strong> estar na lista VIP.</li>
+						<li>Quem tem ingresso <strong>e</strong> está na lista VIP recebe uma mensagem especial de
+							boas-vindas.</li>
+					</ul>
+
+					<div class="terminal">
+						<div class="terminal-header">
+							<div class="terminal-dots"><span class="terminal-dot red"></span><span
+									class="terminal-dot yellow"></span><span class="terminal-dot green"></span></div>
+							<span class="terminal-title">bash — acesso.py (VIP)</span>
+						</div>
+						<div class="terminal-body"><span class="terminal-line terminal-prompt">python
+								acesso.py</span><span class="terminal-line terminal-output">Idade: <span
+									class="terminal-input">20</span></span><span
+								class="terminal-line terminal-output">Tem ingresso? (s/n): <span
+									class="terminal-input">s</span></span><span
+								class="terminal-line terminal-output">Está na lista VIP? (s/n): <span
+									class="terminal-input">s</span></span><span
+								class="terminal-line terminal-success">Bem-vindo(a), VIP! Aproveite o evento.</span>
+						</div>
+					</div>
+
+					<div class="terminal">
+						<div class="terminal-header">
+							<div class="terminal-dots"><span class="terminal-dot red"></span><span
+									class="terminal-dot yellow"></span><span class="terminal-dot green"></span></div>
+							<span class="terminal-title">bash — acesso.py (lista VIP sem ingresso)</span>
+						</div>
+						<div class="terminal-body"><span class="terminal-line terminal-prompt">python
+								acesso.py</span><span class="terminal-line terminal-output">Idade: <span
+									class="terminal-input">20</span></span><span
+								class="terminal-line terminal-output">Tem ingresso? (s/n): <span
+									class="terminal-input">n</span></span><span
+								class="terminal-line terminal-output">Está na lista VIP? (s/n): <span
+									class="terminal-input">s</span></span><span
+								class="terminal-line terminal-success">Acesso liberado pela lista VIP.</span></div>
+					</div>
+
+					<div class="terminal">
+						<div class="terminal-header">
+							<div class="terminal-dots"><span class="terminal-dot red"></span><span
+									class="terminal-dot yellow"></span><span class="terminal-dot green"></span></div>
+							<span class="terminal-title">bash — acesso.py (negado)</span>
+						</div>
+						<div class="terminal-body"><span class="terminal-line terminal-prompt">python
+								acesso.py</span><span class="terminal-line terminal-output">Idade: <span
+									class="terminal-input">20</span></span><span
+								class="terminal-line terminal-output">Tem ingresso? (s/n): <span
+									class="terminal-input">n</span></span><span
+								class="terminal-line terminal-output">Está na lista VIP? (s/n): <span
+									class="terminal-input">n</span></span><span
+								class="terminal-line terminal-warn">Acesso negado: você precisa de ingresso ou estar na
+								lista VIP.</span></div>
+					</div>
+
+					<div class="terminal">
+						<div class="terminal-header">
+							<div class="terminal-dots"><span class="terminal-dot red"></span><span
+									class="terminal-dot yellow"></span><span class="terminal-dot green"></span></div>
+							<span class="terminal-title">bash — acesso.py (menor de idade)</span>
+						</div>
+						<div class="terminal-body"><span class="terminal-line terminal-prompt">python
+								acesso.py</span><span class="terminal-line terminal-output">Idade: <span
+									class="terminal-input">14</span></span><span
+								class="terminal-line terminal-output">Tem ingresso? (s/n): <span
+									class="terminal-input">s</span></span><span
+								class="terminal-line terminal-output">Está na lista VIP? (s/n): <span
+									class="terminal-input">s</span></span><span
+								class="terminal-line terminal-warn">Acesso negado: menores de 16 anos não podem
+								entrar.</span></div>
+					</div>
+
+					<div class="alert alert-info">
+						<div class="alert-header"><i data-lucide="info" class="alert-icon"></i> Informação · operadores lógicos</div>
+						<ul class="text-sm space-y-1 pl-5 list-disc mb-2">
+							<li><code>and</code> — verdadeiro somente se <strong>ambas</strong> as condições forem
+								verdadeiras</li>
+							<li><code>or</code> — verdadeiro se <strong>ao menos uma</strong> condição for verdadeira
+							</li>
+							<li><code>not</code> — inverte o valor lógico</li>
+						</ul>
+						<pre class="code-snippet">tem_ingresso = <span class="fn">input</span>(<span class="str">"Tem ingresso? (s/n): "</span>) <span class="op">==</span> <span class="str">"s"</span>
+vip = <span class="fn">input</span>(<span class="str">"Está na lista VIP? (s/n): "</span>) <span class="op">==</span> <span class="str">"s"</span>
+<span class="kw">if</span> tem_ingresso <span class="kw">and</span> vip:
+    <span class="fn">print</span>(<span class="str">"Bem-vindo(a), VIP!"</span>)
+<span class="kw">elif</span> tem_ingresso <span class="kw">or</span> vip:
+    <span class="fn">print</span>(<span class="str">"Acesso liberado."</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"Acesso negado."</span>)</pre>
+					</div>
+
+					<div class="alert alert-tip">
+						<div class="alert-header"><i data-lucide="lightbulb" class="alert-icon"></i> Dica</div>
+						<p>Converta a entrada para booleano logo na leitura:
+							<code>tem_ingresso = input(...) == "s"</code>. Assim você trabalha com
+							<code>True</code>/<code>False</code> nas condições, e o código fica mais legível.
+						</p>
+					</div>
+				</div>
+			</details>
+
+			<aside class="exercise-concepts" data-concepts="3">
+                <div class="concepts-header">
+                    <span class="concepts-title"><i data-lucide="book-open" class="concepts-title-icon"></i> Conceitos relacionados</span>
+                    <span class="concepts-badge">5 cards</span>
+                </div>
+                <details class="concept-card">
+                    <summary class="concept-summary">
+                        <i data-lucide="lightbulb" class="concept-icon"></i>
+                        <span class="concept-name">Variáveis e input()</span>
+                        <i data-lucide="chevron-down" class="concept-chevron w-3.5 h-3.5"></i>
+                        <span class="concept-tooltip">Como capturar idade e respostas do usuário antes de decidir se ele entra na festa.</span>
+                    </summary>
+                    <div class="concept-body">
+                        <div class="concept-section">
+                            <div class="concept-section-label">O conceito</div>
+                            <p>Variáveis são caixinhas onde guardamos informações. O comando input() pergunta algo ao usuário e devolve sempre um texto (string). Se você quer trabalhar com números, precisa converter usando int().</p><p>Para perguntas de sim/não, é comum guardar a resposta em texto (&#x27;s&#x27; ou &#x27;n&#x27;) e comparar depois.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">No seu projeto</div>
+                            <p>No verificador de acesso, você vai precisar de pelo menos três variáveis: a idade (número), se a pessoa tem ingresso (sim/não) e se está na lista VIP (sim/não). Sem capturar esses dados, não há o que verificar.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">Vai mais fundo</div>
+                            <ul class="concept-links"><li><a href="https://www.google.com/search?q=como%20usar%20input%20em%20python" target="_blank" rel="noopener">como usar input em python</a></li><li><a href="https://www.google.com/search?q=converter%20string%20para%20int%20python" target="_blank" rel="noopener">converter string para int python</a></li><li><a href="https://www.google.com/search?q=input%20com%20sim%20ou%20n%C3%A3o%20em%20python" target="_blank" rel="noopener">input com sim ou não em python</a></li></ul>
+                        </div>
+                    </div>
+                </details>
+                <details class="concept-card">
+                    <summary class="concept-summary">
+                        <i data-lucide="lightbulb" class="concept-icon"></i>
+                        <span class="concept-name">Booleanos: Verdadeiro ou Falso</span>
+                        <i data-lucide="chevron-down" class="concept-chevron w-3.5 h-3.5"></i>
+                        <span class="concept-tooltip">O tipo de dado que só tem duas opções e é a base de toda decisão no código.</span>
+                    </summary>
+                    <div class="concept-body">
+                        <div class="concept-section">
+                            <div class="concept-section-label">O conceito</div>
+                            <p>Booleano é um tipo de dado que só aceita dois valores: True (verdadeiro) ou False (falso). É como uma chave liga/desliga.</p><p>Quando você escreve idade &gt;= 16, o Python responde com True ou False. Essas respostas são o combustível dos comandos if.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">No seu projeto</div>
+                            <p>No exercício, &#x27;tem ingresso&#x27; e &#x27;está na lista VIP&#x27; são naturalmente booleanos: ou tem, ou não tem. Você pode transformar a resposta do usuário (&#x27;s&#x27;/&#x27;n&#x27;) em True/False para deixar o código mais limpo.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">Vai mais fundo</div>
+                            <ul class="concept-links"><li><a href="https://www.google.com/search?q=tipo%20booleano%20python" target="_blank" rel="noopener">tipo booleano python</a></li><li><a href="https://www.google.com/search?q=compara%C3%A7%C3%B5es%20que%20retornam%20true%20ou%20false%20python" target="_blank" rel="noopener">comparações que retornam true ou false python</a></li><li><a href="https://www.google.com/search?q=exemplos%20de%20booleanos%20no%20dia%20a%20dia%20programa%C3%A7%C3%A3o" target="_blank" rel="noopener">exemplos de booleanos no dia a dia programação</a></li></ul>
+                        </div>
+                    </div>
+                </details>
+                <details class="concept-card">
+                    <summary class="concept-summary">
+                        <i data-lucide="lightbulb" class="concept-icon"></i>
+                        <span class="concept-name">Condicionais if / elif / else</span>
+                        <i data-lucide="chevron-down" class="concept-chevron w-3.5 h-3.5"></i>
+                        <span class="concept-tooltip">O comando que faz seu programa escolher caminhos diferentes dependendo da situação.</span>
+                    </summary>
+                    <div class="concept-body">
+                        <div class="concept-section">
+                            <div class="concept-section-label">O conceito</div>
+                            <p>O if testa uma condição. Se for verdadeira, executa um bloco; senão, pula. Com elif você testa outras condições em sequência, e o else é o &#x27;caso contrário&#x27; final.</p><p>Pense num porteiro: ele olha você, decide se barra, se libera, ou se chama o gerente para uma situação especial.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">No seu projeto</div>
+                            <p>O exercício tem pelo menos três caminhos: barrado (menor de 16), entrada normal (com ingresso ou VIP), e a mensagem especial (ingresso E VIP). Cada um vira um if/elif/else.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">Vai mais fundo</div>
+                            <ul class="concept-links"><li><a href="https://www.google.com/search?q=if%20elif%20else%20python%20exemplos" target="_blank" rel="noopener">if elif else python exemplos</a></li><li><a href="https://www.google.com/search?q=estrutura%20condicional%20em%20python" target="_blank" rel="noopener">estrutura condicional em python</a></li><li><a href="https://www.google.com/search?q=como%20encadear%20condi%C3%A7%C3%B5es%20python" target="_blank" rel="noopener">como encadear condições python</a></li></ul>
+                        </div>
+                    </div>
+                </details>
+                <details class="concept-card">
+                    <summary class="concept-summary">
+                        <i data-lucide="lightbulb" class="concept-icon"></i>
+                        <span class="concept-name">Operadores lógicos: and / or</span>
+                        <i data-lucide="chevron-down" class="concept-chevron w-3.5 h-3.5"></i>
+                        <span class="concept-tooltip">Os conectores que combinam várias condições numa única decisão.</span>
+                    </summary>
+                    <div class="concept-body">
+                        <div class="concept-section">
+                            <div class="concept-section-label">O conceito</div>
+                            <p>O &#x27;and&#x27; (E) só é verdadeiro quando AS DUAS condições são verdadeiras — como precisar de RG e ingresso pra entrar no cinema. O &#x27;or&#x27; (OU) é verdadeiro quando PELO MENOS UMA é verdadeira — como pagar com Pix ou cartão.</p><p>Esses operadores deixam o código compacto: em vez de vários ifs aninhados, você combina tudo numa linha só.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">No seu projeto</div>
+                            <p>O coração do exercício: &#x27;ingresso OR lista VIP&#x27; libera a entrada; &#x27;ingresso AND lista VIP&#x27; dispara a mensagem especial. Escolher errado entre and/or muda totalmente quem entra na festa.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">Vai mais fundo</div>
+                            <ul class="concept-links"><li><a href="https://www.google.com/search?q=operadores%20l%C3%B3gicos%20and%20or%20python" target="_blank" rel="noopener">operadores lógicos and or python</a></li><li><a href="https://www.google.com/search?q=diferen%C3%A7a%20entre%20and%20e%20or%20programa%C3%A7%C3%A3o" target="_blank" rel="noopener">diferença entre and e or programação</a></li><li><a href="https://www.google.com/search?q=exemplos%20pr%C3%A1ticos%20and%20or%20python" target="_blank" rel="noopener">exemplos práticos and or python</a></li></ul>
+                        </div>
+                    </div>
+                </details>
+                <details class="concept-card">
+                    <summary class="concept-summary">
+                        <i data-lucide="lightbulb" class="concept-icon"></i>
+                        <span class="concept-name">Ordem das verificações</span>
+                        <i data-lucide="chevron-down" class="concept-chevron w-3.5 h-3.5"></i>
+                        <span class="concept-tooltip">A sequência dos ifs importa: testar o caso mais específico antes do mais geral evita bugs.</span>
+                    </summary>
+                    <div class="concept-body">
+                        <div class="concept-section">
+                            <div class="concept-section-label">O conceito</div>
+                            <p>Quando há vários caminhos possíveis, a ordem em que você testa muda o resultado. Se o caso especial vier depois do caso geral, ele nunca é alcançado, porque o programa já entrou no primeiro if que deu certo.</p><p>Regra prática: do mais restritivo (específico) para o mais amplo (genérico).</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">No seu projeto</div>
+                            <p>Se você testar &#x27;tem ingresso or VIP&#x27; antes de &#x27;tem ingresso and VIP&#x27;, a mensagem especial nunca aparece — porque qualquer pessoa com ingresso E VIP também satisfaz a condição mais fraca. Teste o &#x27;and&#x27; primeiro.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">Vai mais fundo</div>
+                            <ul class="concept-links"><li><a href="https://www.google.com/search?q=ordem%20de%20condi%C3%A7%C3%B5es%20if%20python" target="_blank" rel="noopener">ordem de condições if python</a></li><li><a href="https://www.google.com/search?q=por%20que%20meu%20elif%20n%C3%A3o%20executa%20python" target="_blank" rel="noopener">por que meu elif não executa python</a></li><li><a href="https://www.google.com/search?q=boas%20pr%C3%A1ticas%20estrutura%20condicional" target="_blank" rel="noopener">boas práticas estrutura condicional</a></li></ul>
+                        </div>
+                    </div>
+                </details>
+            </aside>
+		</div>
+
+		<!-- ============================================================
+         EXERCÍCIO 4
+         ============================================================ -->
+		<div class="exercise-row" data-row="4">
+			<details class="exercise-drawer" data-exercise="4">
+				<summary class="exercise-summary">
+					<span class="ex-num">04</span>
+					<span class="ex-title">Pedra, Papel e Tesoura</span>
+					<span class="ex-file">jogo.py</span>
+					<i data-lucide="chevron-down" class="ex-chevron w-4 h-4"></i>
+				</summary>
+				<div class="exercise-body">
+					<p>Crie um programa em que o usuário escolhe pedra, papel ou tesoura, e o computador escolhe
+						aleatoriamente. O programa exibe as escolhas e declara o vencedor.</p>
+
+					<div class="terminal">
+						<div class="terminal-header">
+							<div class="terminal-dots"><span class="terminal-dot red"></span><span
+									class="terminal-dot yellow"></span><span class="terminal-dot green"></span></div>
+							<span class="terminal-title">bash — jogo.py (vitória)</span>
+						</div>
+						<div class="terminal-body"><span class="terminal-line terminal-prompt">python
+								jogo.py</span><span class="terminal-line terminal-output">Escolha (pedra/papel/tesoura):
+								<span class="terminal-input">pedra</span></span><span
+								class="terminal-line terminal-output">Computador escolheu: tesoura</span><span
+								class="terminal-line terminal-success">Você ganhou!</span></div>
+					</div>
+
+					<div class="terminal">
+						<div class="terminal-header">
+							<div class="terminal-dots"><span class="terminal-dot red"></span><span
+									class="terminal-dot yellow"></span><span class="terminal-dot green"></span></div>
+							<span class="terminal-title">bash — jogo.py (empate)</span>
+						</div>
+						<div class="terminal-body"><span class="terminal-line terminal-prompt">python
+								jogo.py</span><span class="terminal-line terminal-output">Escolha (pedra/papel/tesoura):
+								<span class="terminal-input">papel</span></span><span
+								class="terminal-line terminal-output">Computador escolheu: papel</span><span
+								class="terminal-line terminal-output">Empate!</span></div>
+					</div>
+
+					<div class="terminal">
+						<div class="terminal-header">
+							<div class="terminal-dots"><span class="terminal-dot red"></span><span
+									class="terminal-dot yellow"></span><span class="terminal-dot green"></span></div>
+							<span class="terminal-title">bash — jogo.py (derrota)</span>
+						</div>
+						<div class="terminal-body"><span class="terminal-line terminal-prompt">python
+								jogo.py</span><span class="terminal-line terminal-output">Escolha (pedra/papel/tesoura):
+								<span class="terminal-input">tesoura</span></span><span
+								class="terminal-line terminal-output">Computador escolheu: pedra</span><span
+								class="terminal-line terminal-warn">Você perdeu.</span></div>
+					</div>
+
+					<div class="terminal">
+						<div class="terminal-header">
+							<div class="terminal-dots"><span class="terminal-dot red"></span><span
+									class="terminal-dot yellow"></span><span class="terminal-dot green"></span></div>
+							<span class="terminal-title">bash — jogo.py (entrada inválida)</span>
+						</div>
+						<div class="terminal-body"><span class="terminal-line terminal-prompt">python
+								jogo.py</span><span class="terminal-line terminal-output">Escolha (pedra/papel/tesoura):
+								<span class="terminal-input">fogo</span></span><span
+								class="terminal-line terminal-warn">Opção inválida. Escolha pedra, papel ou
+								tesoura.</span></div>
+					</div>
+
+					<div class="alert alert-info">
+						<div class="alert-header"><i data-lucide="info" class="alert-icon"></i> Informação · importando módulos</div>
+						<p>O Python vem com uma biblioteca padrão enorme — código pronto que você pode usar em qualquer
+							programa:</p>
+						<pre class="code-snippet"><span class="kw">import</span> random
+opcoes = [<span class="str">"pedra"</span>, <span class="str">"papel"</span>, <span class="str">"tesoura"</span>]
+escolha_computador = random.<span class="fn">choice</span>(opcoes)</pre>
+						<p><code>random.choice(lista)</code> escolhe um elemento aleatório da lista. Para determinar o
+							vencedor:</p>
+						<pre class="code-snippet"><span class="kw">if</span> jogador <span class="op">==</span> computador:
+    <span class="fn">print</span>(<span class="str">"Empate!"</span>)
+<span class="kw">elif</span> (jogador <span class="op">==</span> <span class="str">"pedra"</span> <span class="kw">and</span> computador <span class="op">==</span> <span class="str">"tesoura"</span>) <span class="kw">or</span> \
+     (jogador <span class="op">==</span> <span class="str">"papel"</span> <span class="kw">and</span> computador <span class="op">==</span> <span class="str">"pedra"</span>) <span class="kw">or</span> \
+     (jogador <span class="op">==</span> <span class="str">"tesoura"</span> <span class="kw">and</span> computador <span class="op">==</span> <span class="str">"papel"</span>):
+    <span class="fn">print</span>(<span class="str">"Você ganhou!"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"Você perdeu."</span>)</pre>
+					</div>
+
+					<div class="alert alert-tip">
+						<div class="alert-header"><i data-lucide="lightbulb" class="alert-icon"></i> Dica</div>
+						<p>Use <code>.lower()</code> na entrada do usuário para aceitar "Pedra", "PEDRA" ou "pedra" como
+							a mesma resposta.</p>
+					</div>
+
+					<div class="alert alert-warn">
+						<div class="alert-header"><i data-lucide="triangle-alert" class="alert-icon"></i> Atenção</div>
+						<p>A linha <code>import random</code> deve vir no <strong>topo do arquivo</strong>, antes de
+							qualquer outro código. É uma convenção do Python que facilita a leitura e evita erros.</p>
+					</div>
+				</div>
+			</details>
+
+			<aside class="exercise-concepts" data-concepts="4">
+                <div class="concepts-header">
+                    <span class="concepts-title"><i data-lucide="book-open" class="concepts-title-icon"></i> Conceitos relacionados</span>
+                    <span class="concepts-badge">5 cards</span>
+                </div>
+                <details class="concept-card">
+                    <summary class="concept-summary">
+                        <i data-lucide="lightbulb" class="concept-icon"></i>
+                        <span class="concept-name">Lendo a jogada do usuário</span>
+                        <i data-lucide="chevron-down" class="concept-chevron w-3.5 h-3.5"></i>
+                        <span class="concept-tooltip">Como capturar a escolha de pedra, papel ou tesoura digitada pelo jogador.</span>
+                    </summary>
+                    <div class="concept-body">
+                        <div class="concept-section">
+                            <div class="concept-section-label">O conceito</div>
+                            <p>A função input() pausa o programa e espera o usuário digitar algo. O que ele digita vira uma string (texto) que você guarda numa variável. É como mandar uma mensagem e esperar a resposta antes de continuar a conversa.</p><p>Dica esperta: usar .lower() na resposta evita dor de cabeça com &#x27;Pedra&#x27; vs &#x27;pedra&#x27; vs &#x27;PEDRA&#x27;.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">No seu projeto</div>
+                            <p>No jogo.py, é com input() que o jogador faz sua jogada. Sem isso, não tem partida — o computador estaria jogando sozinho.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">Vai mais fundo</div>
+                            <ul class="concept-links"><li><a href="https://www.google.com/search?q=fun%C3%A7%C3%A3o%20input%20python%20para%20iniciantes" target="_blank" rel="noopener">função input python para iniciantes</a></li><li><a href="https://www.google.com/search?q=python%20input%20lower%20string" target="_blank" rel="noopener">python input lower string</a></li><li><a href="https://www.google.com/search?q=como%20tratar%20entrada%20de%20texto%20em%20python" target="_blank" rel="noopener">como tratar entrada de texto em python</a></li></ul>
+                        </div>
+                    </div>
+                </details>
+                <details class="concept-card">
+                    <summary class="concept-summary">
+                        <i data-lucide="dices" class="concept-icon"></i>
+                        <span class="concept-name">Escolha aleatória do computador</span>
+                        <i data-lucide="chevron-down" class="concept-chevron w-3.5 h-3.5"></i>
+                        <span class="concept-tooltip">Usando random.choice() para o computador &#x27;pensar&#x27; na jogada dele.</span>
+                    </summary>
+                    <div class="concept-body">
+                        <div class="concept-section">
+                            <div class="concept-section-label">O conceito</div>
+                            <p>random é um módulo da biblioteca padrão do Python — um conjunto de ferramentas prontas que vem junto com a linguagem. Você só precisa escrever &#x27;import random&#x27; no topo do arquivo.</p><p>A função random.choice(lista) sorteia um item de uma lista. Tipo embaralhar cartas e virar uma: imprevisível a cada rodada.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">No seu projeto</div>
+                            <p>É o coração do adversário: random.choice([&#x27;pedra&#x27;,&#x27;papel&#x27;,&#x27;tesoura&#x27;]) faz o computador jogar sem você saber o que vai sair, igual jogar contra um amigo de verdade.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">Vai mais fundo</div>
+                            <ul class="concept-links"><li><a href="https://www.google.com/search?q=random.choice%20python%20exemplo" target="_blank" rel="noopener">random.choice python exemplo</a></li><li><a href="https://www.google.com/search?q=m%C3%B3dulo%20random%20biblioteca%20padr%C3%A3o%20python" target="_blank" rel="noopener">módulo random biblioteca padrão python</a></li><li><a href="https://www.google.com/search?q=como%20sortear%20item%20de%20uma%20lista%20python" target="_blank" rel="noopener">como sortear item de uma lista python</a></li></ul>
+                        </div>
+                    </div>
+                </details>
+                <details class="concept-card">
+                    <summary class="concept-summary">
+                        <i data-lucide="list" class="concept-icon"></i>
+                        <span class="concept-name">Listas em Python</span>
+                        <i data-lucide="chevron-down" class="concept-chevron w-3.5 h-3.5"></i>
+                        <span class="concept-tooltip">A estrutura que guarda as três opções do jogo num só lugar.</span>
+                    </summary>
+                    <div class="concept-body">
+                        <div class="concept-section">
+                            <div class="concept-section-label">O conceito</div>
+                            <p>Uma lista é uma coleção ordenada de itens, escrita entre colchetes: [&#x27;pedra&#x27;, &#x27;papel&#x27;, &#x27;tesoura&#x27;]. Pense numa playlist do Spotify — várias músicas guardadas juntas, em ordem, e você pode pegar uma específica ou sortear.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">No seu projeto</div>
+                            <p>Você precisa de uma lista com as três jogadas possíveis para entregar ao random.choice(). Sem a lista, o computador não tem de onde escolher.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">Vai mais fundo</div>
+                            <ul class="concept-links"><li><a href="https://www.google.com/search?q=listas%20em%20python%20para%20iniciantes" target="_blank" rel="noopener">listas em python para iniciantes</a></li><li><a href="https://www.google.com/search?q=como%20criar%20uma%20lista%20python%20exemplos" target="_blank" rel="noopener">como criar uma lista python exemplos</a></li><li><a href="https://www.google.com/search?q=diferen%C3%A7a%20entre%20lista%20e%20string%20python" target="_blank" rel="noopener">diferença entre lista e string python</a></li></ul>
+                        </div>
+                    </div>
+                </details>
+                <details class="concept-card">
+                    <summary class="concept-summary">
+                        <i data-lucide="git-fork" class="concept-icon"></i>
+                        <span class="concept-name">if / elif / else</span>
+                        <i data-lucide="chevron-down" class="concept-chevron w-3.5 h-3.5"></i>
+                        <span class="concept-tooltip">A lógica que decide quem ganhou a rodada.</span>
+                    </summary>
+                    <div class="concept-body">
+                        <div class="concept-section">
+                            <div class="concept-section-label">O conceito</div>
+                            <p>if/elif/else é como o programa toma decisões. &#x27;Se acontecer X, faça isso; senão, se acontecer Y, faça aquilo; senão, faça outra coisa.&#x27; É a árvore de decisões que todo jogo precisa.</p><p>No pedra-papel-tesoura existem combinações específicas que decidem o vencedor — cada uma vira um ramo dessa árvore.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">No seu projeto</div>
+                            <p>Você vai comparar a jogada do usuário com a do computador. Empate, vitória do jogador ou vitória do PC: cada caso é um if/elif que imprime o resultado.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">Vai mais fundo</div>
+                            <ul class="concept-links"><li><a href="https://www.google.com/search?q=if%20elif%20else%20python%20exemplos" target="_blank" rel="noopener">if elif else python exemplos</a></li><li><a href="https://www.google.com/search?q=condicionais%20python%20pedra%20papel%20tesoura" target="_blank" rel="noopener">condicionais python pedra papel tesoura</a></li><li><a href="https://www.google.com/search?q=como%20comparar%20strings%20com%20if%20python" target="_blank" rel="noopener">como comparar strings com if python</a></li></ul>
+                        </div>
+                    </div>
+                </details>
+                <details class="concept-card">
+                    <summary class="concept-summary">
+                        <i data-lucide="brain" class="concept-icon"></i>
+                        <span class="concept-name">Operadores lógicos (and / or)</span>
+                        <i data-lucide="chevron-down" class="concept-chevron w-3.5 h-3.5"></i>
+                        <span class="concept-tooltip">Combinando condições para não escrever 9 ifs diferentes.</span>
+                    </summary>
+                    <div class="concept-body">
+                        <div class="concept-section">
+                            <div class="concept-section-label">O conceito</div>
+                            <p>Os operadores &#x27;and&#x27; (e) e &#x27;or&#x27; (ou) juntam várias condições numa só. &#x27;and&#x27; exige que todas sejam verdadeiras; &#x27;or&#x27; aceita pelo menos uma. É a diferença entre &#x27;preciso de chave E carteira&#x27; e &#x27;aceito pix OU dinheiro&#x27;.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">No seu projeto</div>
+                            <p>Em vez de um if para cada combinação vencedora, você agrupa: se usuário=&#x27;pedra&#x27; and pc=&#x27;tesoura&#x27;, OR usuário=&#x27;tesoura&#x27; and pc=&#x27;papel&#x27;... — código mais curto e fácil de ler.</p>
+                        </div>
+                        <div class="concept-section">
+                            <div class="concept-section-label">Vai mais fundo</div>
+                            <ul class="concept-links"><li><a href="https://www.google.com/search?q=operadores%20l%C3%B3gicos%20and%20or%20python" target="_blank" rel="noopener">operadores lógicos and or python</a></li><li><a href="https://www.google.com/search?q=como%20combinar%20condi%C3%A7%C3%B5es%20if%20python" target="_blank" rel="noopener">como combinar condições if python</a></li><li><a href="https://www.google.com/search?q=python%20and%20or%20exemplos%20pr%C3%A1ticos" target="_blank" rel="noopener">python and or exemplos práticos</a></li></ul>
+                        </div>
+                    </div>
+                </details>
+            </aside>
+		</div>
+
+		<!-- Rodapé do projeto -->
+		<div class="rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground mt-6">
+			<strong class="text-foreground">Sobrou tempo?</strong> Modifique o <code
+				class="bg-muted px-1 py-0.5 rounded text-xs">jogo.py</code> para disputar <strong>melhor de 3
+				rodadas</strong>: o programa conta os pontos do jogador e do computador e, ao final, declara quem venceu
+			a série. <em>Dica: você precisará de um contador e de um laço — mas isso é exatamente o que vem no próximo
+				projeto!</em>
+		</div>
+
+	</main>
+
+	<script>
+		/* Renderiza todos os <i data-lucide="..."> como SVGs reais (Lucide). */
+		lucide.createIcons();
+
+		/* Sincroniza cada drawer de exercício com sua caixinha de conceitos.
+		   A row ganha .is-open quando o drawer está aberto, fazendo a grid
+		   expandir pra 2 colunas (em telas grandes) e a aside aparecer. */
+		document.querySelectorAll('.exercise-drawer').forEach(drawer => {
+			const row = drawer.closest('.exercise-row');
+			drawer.addEventListener('toggle', () => {
+				row.classList.toggle('is-open', drawer.open);
+			});
+		});
+	</script>
+</body>
+
+</html>
